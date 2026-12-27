@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { buildTasks, buildWeek, clashes, clock, DAYS, fourYears, type Block, type BlockKind, type PlanSettings, type Task } from '../engine/planner';
+import { buildWeek, clashes, clock, DAYS, fourYears, type Block, type BlockKind, type PlanSettings, type Task } from '../engine/planner';
 import { daysTo, niceDate, today } from '../engine/match';
 import { allSteps } from '../engine/pathway';
-import { OPP } from '../data/opportunities';
 import { complete, pathwayOf, set, toast, useStore, withAccount } from '../lib/store';
+import { tasksOf } from '../lib/tasks';
 import { Dialog, Icon, PageHead } from '../ui/bits';
 const VIEWS = ['Day', 'Week', 'Month', '3 months', '6 months', '1 year', '4 years'] as const; type View = typeof VIEWS[number];
 const WHY = 'Your plan is ready to look at now. Save it to change blocks, add goals and check things off.';
@@ -13,7 +13,7 @@ const cal = (t: Task) => { const a = t.due.replace(/-/g, ''), e = new Date(t.due
 export function PlannerPage() {
   const s = useStore(), p = s.profile, w = pathwayOf(s), ids = s.done.map(d => d.id), [v, setV] = useState<View>(() => innerWidth < 800 ? 'Day' : 'Week'), [day, setDay] = useState((new Date().getDay() + 6) % 7), [eb, setEb] = useState<Block>(), [et, setEt] = useState<Task>(), [conf, setConf] = useState(false), [rev, setRev] = useState(false), [mo, setMo] = useState(0);
   const auto = useMemo(() => buildWeek(p, w, s.settings, ids), [p, w.field.id, s.settings, ids.join()]), blocks = s.week ?? auto.blocks, bad = clashes(blocks);
-  const tasks = useMemo(() => { const o = new Map(s.tasks.map(t => [t.id, t])), base = buildTasks(p, w, new Date(), 12).filter(t => !s.hidden.includes(t.id) && !(t.step && s.hidden.includes(t.step))).map(t => o.get(t.id) ?? t), have = new Set(base.map(t => t.id)); const extra = s.tasks.filter(t => !have.has(t.id) && !s.hidden.includes(t.id)); const seen = new Set([...base, ...extra].map(t => t.id)); const sv = s.saved.map(x => OPP[x]).filter(x => x?.deadline && !seen.has('d-' + x.id) && !s.hidden.includes('d-' + x.id)).map((x): Task => ({ id: 'd-' + x.id, t: `${x.t} closes`, due: x.deadline!, kind: 'deadline', d: 'You saved this one.' })); return [...base, ...extra, ...sv].map(t => ({ ...t, done: t.step ? ids.includes(t.step) : t.done })).sort((a, b) => a.due.localeCompare(b.due)); }, [p, w.field.id, s.tasks, s.hidden, s.saved, ids.join()]);
+  const tasks = useMemo(() => tasksOf(s), [p, w.field.id, s.tasks, s.hidden, s.saved, s.colleges, ids.join()]);
   const putB = (b: Block, del = false) => { const rest = blocks.filter(x => x.id !== b.id); set({ week: del ? rest : [...rest, b] }); setEb(undefined); }, putT = (t: Task) => set(x => ({ tasks: [...x.tasks.filter(y => y.id !== t.id), t] }));
   const tick = (t: Task) => withAccount(WHY, () => { const st = t.step && allSteps(w).find(x => x.id === t.step); if (st) complete(st, w.field.id); else putT({ ...t, done: !t.done }); });
   const conf1 = <K extends keyof PlanSettings>(k: K, x: PlanSettings[K]) => set(y => ({ settings: { ...y.settings, [k]: x }, week: undefined })), S = s.settings;

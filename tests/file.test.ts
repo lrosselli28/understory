@@ -1,0 +1,8 @@
+import { expect, test } from 'vitest';
+import { draftEntries, LIMITS, resumeText, review } from '../src/engine/resume';
+import { emptyProfile } from '../src/engine/profile';
+import { get, set, setProfile } from '../src/lib/store';
+import { tasksOf } from '../src/lib/tasks';
+const done = [{ id: 'a', t: 'Emailed someone', stage: 2, date: '2026-10-01', path: 'law', kind: '' }, { id: 'b', t: 'Launched a survey', stage: 3, date: '2026-11-01', path: 'law', kind: '' }];
+test('résumé drafts only what the student really did', () => { const p = { ...emptyProfile(), clubs: [{ name: 'Mock Trial', role: 'member' as const }, { name: 'DECA', role: 'none' as const }] }, e = draftEntries(p, done, []); expect(e.map(x => x.org)).toEqual(['Mock Trial', 'Launched a survey']); expect(draftEntries(p, done, e)).toEqual([]); expect(e.every(x => x.desc === '' && x.org.length <= LIMITS.org)).toBe(true); expect(resumeText(p, e, ['Honor roll'])).toContain('HONORS\nHonor roll'); expect(review(e[0]).length).toBeGreaterThan(0); });
+test('college deadlines reach the planner only while applying, and stay in step', () => { setProfile({ fields: ['law'], done: true }); const c = { name: 'Adelphi', stage: 'applying' as const, checks: [], notes: '', deadline: '2027-11-01' }, f = () => tasksOf(get()).find(t => t.id === 'c-Adelphi'); set({ colleges: [c] }); expect(f()?.due).toBe('2027-11-01'); set({ tasks: [{ ...f()!, done: true }], colleges: [{ ...c, deadline: '2027-12-01' }] }); expect(f()).toMatchObject({ due: '2027-12-01', done: true }); set({ colleges: [{ ...c, stage: 'exploring' }] }); expect(f()).toBeUndefined(); });

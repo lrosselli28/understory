@@ -1,6 +1,6 @@
 # Understory
 
-A personal extracurricular and career pathway planner for Long Island high school students. A student answers questions one at a time. The site builds a pathway, a school strategy, an opportunity map, outreach drafts, a career explorer, a planner and a tree that grows as they finish real things.
+A personal extracurricular and career pathway planner for Long Island high school students. A student answers questions one at a time. The site builds a pathway, a school strategy, an opportunity map, outreach drafts, a career explorer, a course plan, a college list, a résumé, a planner and a tree that grows as they finish real things.
 
 It runs as a static site with no accounts and no keys. Adding the optional backend turns on synced accounts, email digests and the Claude advisor.
 
