@@ -109,7 +109,41 @@ Columbia Climate School|University|New York City|40.806,-73.961|climate,policy,p
 NYU Marron Institute of Urban Management|Research institute|New York City|40.73,-73.995|urban,policy,data|cities and how they run|c|Ask about one published city study|people page|https://marroninstitute.nyu.edu/
 Rockefeller University outreach|University|New York City|40.762,-73.955|biology,medicine|biomedical research|c|Contact the outreach program before a lab|RockEDU outreach page|https://rockedu.rockefeller.edu/
 Genspace|Nonprofit|New York City|40.654,-74.008|biology,arts|a community biology lab|c,p|Ask about teen classes and shared lab access|education staff|https://www.genspace.org/
-NYSERDA|Government|New York City|40.755,-73.978|climate,economics,engineering|state energy programs and data|c,p|Ask about youth and workforce programs|the workforce page|https://www.nyserda.ny.gov/`;
+NYSERDA|Government|New York City|40.755,-73.978|climate,economics,engineering|state energy programs and data|c,p|Ask about youth and workforce programs|the workforce page|https://www.nyserda.ny.gov/
+Qosina|Company|Suffolk|40.80,-73.11|medicine,engineering,business|parts used to build medical devices|c,s,i|Ask how a component gets chosen for a device that touches a patient|the careers or contact page|https://www.qosina.com/
+American Diagnostic Corporation|Company|Suffolk|40.82,-73.21|medicine,engineering,business|stethoscopes and blood pressure equipment|c,s,p|Ask how they test that a reading is accurate|the contact page|https://www.adctoday.com/
+MIDI Medical Product Development|Company|Suffolk|40.86,-73.19|engineering,medicine,arts|medical product design|c,s,m|Ask how industrial designers and engineers settle a disagreement|the contact page|https://midipd.com/
+Codagenix|Company|Nassau|40.75,-73.43|biology,medicine,publichealth|vaccine development|c,m|Ask what evidence moves a vaccine to the next stage|the contact page|https://codagenix.com/
+Chembio Diagnostics|Company|Suffolk|40.82,-72.98|biology,publichealth,medicine|rapid diagnostic tests|c,s|Ask how a rapid test is checked against a lab test|the contact page|https://chembio.com/
+Contract Pharmacal Corp|Company|Suffolk|40.82,-73.24|biology,physical,business|pharmaceutical manufacturing|c,s,i|Ask what a quality lab checks in every batch|the careers page|https://www.cpc.com/
+American Regent|Company|Suffolk|40.80,-72.87|medicine,physical,biology|injectable medicines|c,s,i|Ask how sterile manufacturing is monitored|the careers page|https://americanregent.com/
+CPI Aerostructures|Company|Suffolk|40.79,-73.27|aerospace,engineering,trades|aircraft structural assemblies|c,s,i|Ask how a drawing becomes an inspected part|the contact page|https://www.cpiaero.com/
+Frequency Electronics|Company|Nassau|40.73,-73.59|physical,aerospace,engineering|precision timing for satellites|c,s,m|Ask why satellites need clocks that good|the careers or contact page|https://freqelec.com/
+Veeco Instruments|Company|Nassau|40.78,-73.48|physical,engineering,cs|equipment for making semiconductors|c,s,i|Ask which physics idea their engineers use most|the careers page|https://www.veeco.com/
+Intelligent Product Solutions|Company|Suffolk|40.82,-73.21|engineering,cs,arts|product design and engineering|c,s,m|Ask how a rough idea becomes a first prototype|the contact page|https://www.ips-yes.com/
+Leviton|Company|Suffolk|40.79,-73.42|engineering,climate,business|electrical and lighting products|c,s,i|Ask how a product is tested for safety|the careers page|https://leviton.com/
+Applied Visions|Company|Suffolk|40.90,-73.34|cs,data|custom software and AI development|c,s,m|Ask how they check that software is secure|the contact page|https://www.avi.com/
+Circana|Company|Nassau|40.83,-73.68|data,economics,business,psychology|consumer and retail data|c,m|Ask how they turn store data into one clear finding|the careers page|https://www.circana.com/
+1-800-Flowers.com|Company|Nassau|40.79,-73.54|business,data,economics|online retail and gifting|c,i|Ask how they plan for one very busy week a year|the careers page|https://www.1800flowersinc.com/
+MSC Industrial Supply|Company|Suffolk|40.78,-73.41|business,trades,economics|industrial tools and supply|c,i|Ask how they decide what to keep in stock|the careers page|https://www.mscdirect.com/
+FourLeaf Federal Credit Union|Company|Nassau|40.75,-73.49|finance,economics,business|community banking and financial education|c,s,p|Ask what students most often misunderstand about credit|the community or contact page|https://www.fourleaffcu.com/
+Austin Williams|Company|Suffolk|40.81,-73.25|business,arts,journalism,media|advertising and marketing|c,s,i|Bring one campaign you noticed and ask how you’d measure it|the careers page|https://www.austinwilliams.com/
+Certilman Balin|Company|Nassau|40.72,-73.56|law,business,urban|local business and real estate law|c,m|Ask about the path to practicing, not about a client|the contact page|https://certilmanbalin.com/
+Farrell Fritz|Company|Nassau|40.72,-73.59|law,policy,urban|land use and business law|c,m|Ask how a zoning case really moves|the contact page|https://www.farrellfritz.com/
+SUNation Energy|Company|Suffolk|40.81,-73.11|climate,trades,engineering|solar and battery installation|c,s,i|Ask how a home’s system is sized|the careers page|https://sunation.com/
+Haugland Group|Company|Suffolk|40.78,-73.43|trades,engineering,climate|energy and civil construction|c,s,i|Ask how a crew plans a safe day on site|the careers page|https://hauglandgroup.us/
+BBS Architects, Landscape Architects and Engineers|Company|Suffolk|40.77,-73.02|urban,engineering,arts|school and library design|c,s,m|Ask about a school or library near you that they worked on|the contact page|https://bbsarch.com/
+Fireworks by Grucci|Company|Suffolk|40.78,-72.94|physical,media,business|fireworks design|c|Ask how chemistry, music and timing meet in one show|the contact page|https://www.grucci.com/
+Long Island Aquarium|Company|Suffolk|40.92,-72.66|marine,animals,education|marine animals and public education|v,i,c|Their site has hosted a high school internship application. Ask whether it’s open this year|the Get Involved page|https://www.longislandaquarium.com/
+Long Island Game Farm|Company|Suffolk|40.87,-72.82|animals,education,business|animal care and wildlife education|v,c,i|Ask about the bird-tracking station they host|the contact page|https://longislandgamefarm.com/
+Developmental Disabilities Institute|Nonprofit|Suffolk|40.85,-73.22|psychology,education,medicine|autism and developmental disability services|c,v,s|Ask how teachers and therapists plan for one child|the volunteer or careers page|https://www.ddiny.org/
+Orlin & Cohen Orthopedic Group|Company|Nassau|40.66,-73.64|sports,medicine|sports medicine|c,s|Ask how a return-to-play decision is made|the sports medicine page|https://www.orlincohen.com/
+UBS Arena and the New York Islanders|Sports|Nassau|40.71,-73.73|sports,business,media|professional hockey and live events|c,i|Ask about game-day jobs that fans never see|the careers page|https://ubsarena.com/
+Cinema Arts Centre|Arts venue|Suffolk|40.88,-73.42|media,arts,humanities|independent film|v,c,p|Suggest one film and the discussion you’d build around it|the About page|https://cinemaartscentre.org/
+The Paramount|Arts venue|Suffolk|40.87,-73.43|media,business|concerts and live events|c,s|Ask what happens between load-in and doors|the contact page|https://www.paramountny.com/
+Argyle Theatre|Arts venue|Suffolk|40.70,-73.32|media,arts|professional musical theater|c,v,s|Ask about crew, front-of-house and youth programs|the contact page|https://www.argyletheatre.com/
+Theodore’s Books|Local business|Nassau|40.87,-73.53|journalism,humanities,business|books and author events|c,v,p|Offer to help with one author event|the shop itself, at a quiet hour|https://www.theodoresbooks.com/
+The Firefly Artists|Arts venue|Suffolk|40.90,-73.34|arts,business|a gallery run by local artists|c,v,p|Ask how a new artist gets work on the wall|the gallery itself, at a quiet hour|https://www.thefireflyartists.com/`;
 export const ORGS: Org[] = RAW.split('\n').map(l => {
   const [name, type, area, ll, f, subj, asks, angle, where, url] = l.split('|'); const [lat, lon] = ll.split(',').map(Number);
   return { id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50), name, type, area, lat, lon, f: f.split(','), subj, asks: asks.split(',').map(a => A[a]), angle, where, url };

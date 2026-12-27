@@ -3,6 +3,7 @@ import { emptyProfile, type Profile } from '../engine/profile';
 import type { Done } from '../engine/growth';
 import { defaultSettings, type Block, type PlanSettings, type Task } from '../engine/planner';
 import { buildPathway } from '../engine/pathway';
+import type { Place } from '../data/nearby';
 import type { Entry } from '../engine/resume';
 import { today } from '../engine/match';
 
@@ -14,9 +15,9 @@ export interface Msg { who: 'me' | 'guide'; text: string; via?: 'claude' | 'devi
 export interface State {
   profile: Profile; done: Done[]; paths: string[]; active?: string; saved: string[]; outreach: Outreach[]; settings: PlanSettings; week?: Block[]; tasks: Task[]; hidden: string[]; ladder: Record<string, number>;
   alerts: Alerts; account?: Account; chat: Msg[]; step: number;
-  colleges: College[]; courses: Record<number, string[]>; resume: Entry[]; honors: string[];
+  colleges: College[]; courses: Record<number, string[]>; resume: Entry[]; honors: string[]; places: Place[];
 }
-const fresh = (): State => ({ profile: emptyProfile(), done: [], paths: [], saved: [], outreach: [], settings: defaultSettings, tasks: [], hidden: [], ladder: {}, chat: [], step: 0, colleges: [], courses: {}, resume: [], honors: [], alerts: { on: false, email: '', freq: 'weekly', kinds: [], fields: [], regions: ['Long Island', 'National'], times: [], free: true, deadlines: true, searches: [] } });
+const fresh = (): State => ({ profile: emptyProfile(), done: [], paths: [], saved: [], outreach: [], settings: defaultSettings, tasks: [], hidden: [], ladder: {}, chat: [], step: 0, colleges: [], courses: {}, resume: [], honors: [], places: [], alerts: { on: false, email: '', freq: 'weekly', kinds: [], fields: [], regions: ['Long Island', 'National'], times: [], free: true, deadlines: true, searches: [] } });
 const KEY = 'understory-1';
 const box = (k: 'localStorage' | 'sessionStorage') => { try { return window[k]; } catch { return undefined; } };
 function read(): State {

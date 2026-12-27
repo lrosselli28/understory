@@ -13,6 +13,12 @@ The rule: a missing value is fine, a guessed one isn't.
 
 Real organizations and what they work on. No personal names, no email addresses, no claim that they take students. `where` tells the student who to look for.
 
+Companies count here too, even with no posted opportunity. The December 2026 batch at the end of the list was checked through web search: address and what they do, not whether they take students.
+
+## Local businesses (`src/data/nearby.ts`)
+
+Kinds of business per field, with a small first ask. We never name a shop. Each kind opens a Google Maps search near the student's town, and businesses a student adds stay in that student's own plan.
+
 ## Wages (`src/data/wages.ts`)
 
 National medians from the BLS Occupational Outlook Handbook, each with a year and a link. Careers without a figure send students to O*NET. BLS publishes new figures yearly.

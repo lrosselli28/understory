@@ -3,6 +3,7 @@ import { FIELD, FIELDS } from '../data/fields';
 import { home, matchOpps, matchOrgs, niceDate } from '../engine/match';
 import { set, toast, useStore, withAccount } from '../lib/store';
 import { Chip, OppStatus, Out, PageHead, SaveOpp } from '../ui/bits';
+import { Nearby } from '../ui/Nearby';
 import { RegionMap, type Pin } from '../ui/Map';
 const KINDS = ['Research', 'Summer program', 'Competition', 'Volunteer', 'Internship or job', 'Community science', 'Class or workshop', 'Leadership', 'Publication', 'Scholarship'];
 export function MapPage() {
@@ -25,5 +26,5 @@ export function MapPage() {
       <div className="maplist" aria-label="Results"><p className="fine" role="status">{rows.length} results. {rows.filter(r => r.opp && !r.opp.o.lat).length} can be done from anywhere and aren’t on the map.</p>
         {list.map(r => { const on = r.id === sel; if (r.opp) { const { o, why, block, mi } = r.opp; return <article key={r.id} className={'res opp' + (on ? ' on' : '')}><button className="hit" onClick={() => setSel(on ? undefined : r.id)} aria-expanded={on}><strong>{o.t}</strong><span>{o.org}{mi ? `, ${mi} mi` : ''}</span><small>{[o.kind, o.cost, o.deadline ? `closes ${niceDate(o.deadline)}` : o.when].join(' · ')}</small></button>{on && <div className="more"><p>{o.d}</p>{p.done && <p><strong>Why you:</strong> {why.join('. ')}.</p>}{block && <p className="warn">{block}.</p>}{o.note && <p>{o.note}</p>}<div className="row"><OppStatus o={o} /><SaveOpp id={o.id} /><Out href={o.url}>Official page</Out></div></div>}</article>; }
           const o = r.org!; return <article key={r.id} className={'res org' + (on ? ' on' : '')}><button className="hit" onClick={() => setSel(on ? undefined : r.id)} aria-expanded={on}><strong>{o.name}</strong><span>{o.area}{r.mi ? `, ${r.mi} mi` : ''}</span><small>{o.type} · possible contact</small></button>{on && <div className="more"><p>Works on {o.subj}.</p><p>{o.angle}.</p><div className="row"><a className="btn small" href={'#outreach-' + o.id}>Write to them</a><Out href={o.url}>Website</Out></div></div>}</article>; })}
-        {rows.length > n && <button className="btn soft" onClick={() => setN(n + 24)}>Show more</button>}{!rows.length && <p>Nothing matches all of that. Remove a filter, or search a broader word.</p>}</div></div></>;
+        {rows.length > n && <button className="btn soft" onClick={() => setN(n + 24)}>Show more</button>}{!rows.length && <p>Nothing matches all of that. Remove a filter, or search a broader word.</p>}</div></div><section className="band"><Nearby key={fld} field={fld || undefined} /></section></>;
 }

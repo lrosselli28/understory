@@ -6,6 +6,7 @@ import { matchOpps, niceDate, rankFields } from '../engine/match';
 import { SKILLS, strengths } from '../engine/profile';
 import { complete, pathwayOf, set, setUi, useStore, withAccount } from '../lib/store';
 import { go } from '../lib/router';
+import { Nearby } from '../ui/Nearby';
 import { Tree } from '../ui/Tree';
 import { Dialog, Icon, OppStatus, PageHead, SaveOpp } from '../ui/bits';
 import { OPP } from '../data/opportunities';
@@ -29,6 +30,7 @@ export function PathwayPage() {
         {next && <div className="nextcard"><h2>Do this next</h2><p><strong>{next.t}</strong></p><p>{next.first}</p><div className="row"><button className="btn bloom small" onClick={() => complete(next, f.id)}>I did it</button><button className="btn glass small" onClick={() => setUi({ chat: true })}>Help me start</button></div></div>}
         <section><h2>Skills you’ll build</h2><p>{f.skills.join(', ')}{w.stretch ? `, plus ${SKILLS[w.stretch].n.toLowerCase()}` : ''}.</p>{!!st.length && <p>You said {st.slice(0, 2).map(k => SKILLS[k].n.toLowerCase()).join(' and ')} {st.length > 1 ? 'come' : 'comes'} easily. Early steps lean on that.</p>}</section>
         {!!opps.length && <section><h2>Also a good fit</h2><ul className="olist">{opps.map(m => <li key={m.o.id}><strong>{m.o.t}</strong><span>{m.o.org}. {m.why[1] ?? m.why[0]}.</span><SaveOpp id={m.o.id} /></li>)}</ul><a href="#map">See all on the map</a></section>}
+        <section><h2>Businesses near you</h2><p>These rarely post openings, so you’d be asking first.</p><Nearby key={f.id} field={f.id} brief /></section>
         {(!!p.values.length || !!p.colleges.length) && <section><h2>With college in mind</h2>{p.values.map(v => <p key={v}><strong>{v}.</strong> {valueLens(v)}</p>)}{!!p.colleges.length && <p>For {p.colleges.slice(0, 4).join(', ')}{p.colleges.length > 4 ? ' and others' : ''}: look up whether they have a department, lab or program in {f.short.toLowerCase()} you’d use. That tells you more than any list of activities.</p>}<p className="fine">Admission is uncertain and depends on many factors. Nothing here guarantees it.</p></section>}
       </aside></div>
     {pick && <Dialog title="Add a pathway" onClose={() => setPick(false)}><p>Two is plenty for most people. Your tree grows a separate limb for each.</p><div className="chips">{rankFields(p).filter(x => !all.includes(x.f.id)).map(({ f }) => <button key={f.id} className="chip" onClick={() => { set(x => ({ paths: [...x.paths, f.id], active: f.id })); setPick(false); }}>{f.short}</button>)}</div>{s.paths.length > 0 && <><h3>Remove one</h3><div className="chips">{s.paths.map(x => <button key={x} className="chip on" onClick={() => set(y => ({ paths: y.paths.filter(z => z !== x), active: undefined }))}>{FIELD[x].short}<Icon n="x" s={14} /></button>)}</div></>}</Dialog>}</>;

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CAREER, CAREERS, EDU, route, SETTING, wageOf, type Career } from '../data/careers';
 import { FIELD, FIELDS, NEW_CLUB } from '../data/fields';
+import { Nearby } from '../ui/Nearby';
 import { ORGS } from '../data/orgs';
 import { ALL_OCC, REGION_FACTS } from '../data/wages';
 import { matchOpps, matchOrgs, rankFields } from '../engine/match';
@@ -19,7 +20,7 @@ function Detail({ c }: { c: Career }) {
       <section><h2>What to learn</h2><dl><dt>Classes</dt><dd>{f.subjects.join(', ')}</dd><dt>College majors</dt><dd>{f.majors.join(', ')}</dd><dt>Skills</dt><dd>{f.skills.join(', ')}</dd><dt>Where people publish or show work</dt><dd>{f.publish}</dd><dt>Professional groups</dt><dd>{f.pro.join(', ')}</dd></dl></section>
       <section><h2>At school</h2><p>Look for something like {NEW_CLUB[f.id]}. Once you’re in, you could suggest {f.improve}.</p></section>
       {opps.length > 0 && <section><h2>Opportunities</h2><ul className="olist">{opps.map(m => <li key={m.o.id}><strong>{m.o.t}</strong><span>{m.o.org}. {m.o.kind}.</span><SaveOpp id={m.o.id} /></li>)}</ul></section>}
-      <section><h2>Local organizations in the field</h2>{orgs.length ? <ul className="plain">{orgs.map(m => <li key={m.o.id}><a href={'#outreach-' + m.o.id}>{m.o.name}</a>, {m.o.area}</li>)}</ul> : <p>None in our directory yet.</p>}<p className="fine">Places to learn from. This isn’t a list of who’s hiring.</p></section></div>
+      <section><h2>Local organizations in the field</h2>{orgs.length ? <ul className="plain">{orgs.map(m => <li key={m.o.id}><a href={'#outreach-' + m.o.id}>{m.o.name}</a>, {m.o.area}</li>)}</ul> : <p>None in our directory yet.</p>}<p className="fine">Places to learn from. This isn’t a list of who’s hiring.</p></section><section><h2>Local businesses to look for</h2><Nearby field={f.id} brief /></section></div>
     <h2>Related careers</h2><div className="chips">{sib.map(x => <a key={x.id} className="chip" href={'#career-' + x.id}>{x.name}</a>)}</div></div>;
 }
 export function CareersPage({ pick, quiz }: { pick?: string; quiz?: boolean }) {

@@ -74,7 +74,7 @@ export function buildPathway(p: Profile, fieldId?: string, now?: string): Pathwa
   }
   const near = opps.find(m => m.o.reach === 1 && ['Volunteer', 'Community science', 'Leadership'].includes(m.o.kind));
   if (near) p2.push(oppStep(near, 2, S, 'Local'));
-  const org = matchOrgs(p, f)[0].o, act: ActionId = org.type === 'University' || org.type === 'Research institute' ? 'emailProf' : /Company|Startup/.test(org.type) ? 'emailCompany' : 'nonprofit';
+  const org = matchOrgs(p, f)[0].o, act: ActionId = org.type === 'University' || org.type === 'Research institute' ? 'emailProf' : /Company|Startup|Local business/.test(org.type) ? 'emailCompany' : 'nonprofit';
   p2.push({ id: S('reach'), stage: 2, kind: 'Outreach', t: `Ask one person at ${org.name} one good question`, d: `They work on ${org.subj}. ${org.angle}.`, first: `Look at ${org.where}.`, why: [{ from: 'Place', t: 'It’s one of the closest strong matches in our directory' }, ...(nervous(p, act) ? [{ from: 'Comfort' as const, t: `“${ACTIONS[act]}” makes you nervous, so practice on someone friendly first` }] : [])], ladder: ladder(act, p, 'their work'), hrs: 2, link: { t: 'Draft the email', to: 'outreach-' + org.id } });
   if (stretch) p2.push({ id: S('stretch-' + stretch), stage: 2, kind: 'Growth', ...STRETCH[stretch], why: [{ from: 'Growth', t: `You rated ${SKILLS[stretch].n.toLowerCase()} low. This is the smallest useful practice` }], hrs: 3, skill: stretch });
 
