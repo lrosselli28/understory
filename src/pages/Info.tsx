@@ -1,0 +1,36 @@
+import { CHECKED, OPPS } from '../data/opportunities';
+import { niceDate } from '../engine/match';
+import { FEEDBACK_URL } from '../lib/site';
+import { Out, PageHead } from '../ui/bits';
+const FAQ: [string, React.ReactNode][] = [
+  ['What does it cost?', 'Nothing. There are no ads and no paid version.'],
+  ['Do students need an account or email?', 'No. Every page works without one.'],
+  ['Do you collect student records?', <>No. We don’t ask schools for student data, and answers aren’t sent to us. The <a href="#privacy">privacy page</a> has the details.</>],
+  ['Is it approved by our district or the state?', 'No, and we don’t claim to be. Please follow your district’s process for new websites before using it in class.'],
+  ['Does it work for middle school?', 'It’s written for grades 8 to 12 today. A version for younger students is planned.']];
+/** For counselors and teachers deciding whether to test the site. */
+export function SchoolsPage({ form = FEEDBACK_URL }: { form?: string }) {
+  const dated = OPPS.filter(o => o.status === 'dated').length;
+  return <div className="band narrow about"><PageHead t="For schools"><p>Understory is free for schools and students. It’s new, and we’d like educators to test it before it’s shared widely.</p></PageHead>
+    <div className="row"><a className="btn" href="#home">Try Understory</a></div>
+    <h2>What we’re asking</h2><ul><li>Spend 10 minutes trying it yourself</li><li>If it looks useful, invite a few students in grades 8 to 12 to try it</li><li>Tell us what was wrong, confusing or missing</li></ul>
+    <h2>A 30-minute session</h2><ul><li><strong>First 10 minutes:</strong> students answer the opening questions. They can skip any of them.</li><li><strong>Next 10 minutes:</strong> they read their pathway and mark one step they’d really do.</li><li><strong>Last 10 minutes:</strong> they check one opportunity on its official page and share one thing they’d change.</li></ul>
+    <h2>What to know before you start</h2><ul><li>We looked up dates or rules for {dated} of {OPPS.length} opportunities on {niceDate(CHECKED)}. The others say they aren’t confirmed, and students should check the official page.</li><li>Companies and organizations are places a student could contact. They haven’t advertised openings or partnered with us.</li><li>The content is strongest for Long Island. Coverage of New York City is limited.</li><li>The built-in advisor is an automated guide. It doesn’t replace a counselor.</li></ul>
+    <h2>Questions schools ask</h2><div className="faq">{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div>
+    <h2>Send feedback</h2>{form ? <p><Out href={form}>Open the feedback form</Out>. Please don’t include students’ names.</p> : <p>If we emailed you about testing Understory, reply to that message and tell us what worked and what didn’t. Please don’t include students’ names.</p>}</div>;
+}
+export function FamiliesPage() {
+  return <div className="band narrow about"><PageHead t="For students and families"><p>You don’t need a plan, a passion or a perfect résumé to start. You need about five minutes.</p></PageHead>
+    <div className="row"><a className="btn" href="#start">Start now</a></div>
+    <h2>How it works</h2><ul><li><strong>Tell it about you.</strong> What you enjoy, how much time you have, and what makes you nervous.</li><li><strong>Get a pathway.</strong> Each step says why it’s there and how to begin.</li><li><strong>Do one thing.</strong> Mark it done and your tree grows.</li></ul>
+    <h2>For parents and guardians</h2><ul><li>Understory suggests that students contact organizations and local businesses. Please talk about who they’re writing to and go along to first meetings.</li><li>Check the cost, dates and eligibility of any program on its official page.</li><li>More activities aren’t better. The planner is built around the hours a student really has.</li></ul>
+    <h2>If things feel heavy</h2><p>Understory isn’t a crisis service. In the U.S. you can call or text <strong>988</strong> at any time, or 911 in an emergency. A counselor or another adult you trust can help too.</p></div>;
+}
+/** Describes the site with no backend. Rewrite it before turning on accounts, email or the Claude advisor (see docs/backend.md). */
+export function PrivacyPage() {
+  return <div className="band narrow about"><PageHead t="Privacy"><p>This page describes how Understory works today. We’ll update it before anything changes.</p></PageHead>
+    <h2>What stays on the student’s device</h2><p>Answers, plans and saved items are kept in the student’s own browser. Guests’ answers disappear when they close the tab. Students who choose “Save on this device” can erase everything from the <a href="#about">About page</a>.</p>
+    <h2>What we receive</h2><ul><li>We don’t receive students’ answers, names or plans.</li><li>We don’t sell data or show ads.</li><li>We don’t ask schools for student information.</li></ul>
+    <h2>Other services involved</h2><ul><li>This site is hosted on GitHub Pages, which may log visitors’ IP addresses for security.</li><li>Links to Google Maps search for a type of business near the school’s town. Those links, and links to outside programs, open other sites, and their policies apply.</li></ul>
+    <h2>Younger students</h2><p>Understory isn’t designed for children under 13.</p></div>;
+}
