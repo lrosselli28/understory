@@ -6,6 +6,10 @@ P = lambda t: f'<!-- wp:paragraph -->\n<p>{t}</p>\n<!-- /wp:paragraph -->'
 L = lambda *i: '<!-- wp:list -->\n<ul class="wp-block-list">' + ''.join(f'<!-- wp:list-item -->\n<li>{x}</li>\n<!-- /wp:list-item -->' for x in i) + '</ul>\n<!-- /wp:list -->'
 B = lambda t, u: f'<!-- wp:buttons -->\n<div class="wp-block-buttons"><!-- wp:button -->\n<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="{u}">{t}</a></div>\n<!-- /wp:button --></div>\n<!-- /wp:buttons -->'
 Q = lambda q, a: f'<!-- wp:details -->\n<details class="wp-block-details"><summary>{q}</summary>{P(a)}</details>\n<!-- /wp:details -->'
+def F(subject, button, *fields):
+    """A WordPress.com (Jetpack) form. Each field: (kind, label, required)."""
+    body = ''.join(f'<!-- wp:jetpack/field-{k} {{"required":{str(q).lower()}}} -->\n<div><!-- wp:jetpack/label {{"label":"{t}"}} /-->\n\n<!-- wp:jetpack/input {{"type":"{"textarea" if k == "textarea" else "email" if k == "email" else "text"}"}} /--></div>\n<!-- /wp:jetpack/field-{k} -->\n\n' for k, t, q in fields)
+    return f'<!-- wp:jetpack/contact-form {{"subject":"{subject}"}} -->\n<div class="wp-block-jetpack-contact-form">{body}<!-- wp:jetpack/button {{"element":"button","text":"{button}"}} /--></div>\n<!-- /wp:jetpack/contact-form -->'
 PAGES = {
  'home': ('Understory', [
   H('Help finding activities that fit you', 1),
@@ -35,7 +39,8 @@ PAGES = {
   Q('Is it approved by our district or the state?', 'No, and we don’t claim to be. Please follow your district’s process for new websites before using it in class.'),
   Q('Does it work for middle school?', 'It’s written for grades 8 to 12 today. A version for younger students is planned.'),
   H('Send feedback'),
-  P('[Add your feedback form here. Ask for: name, school, role, what worked, what didn’t. Don’t ask for student names.]')]),
+  P('Please don’t include students’ names. Add your email only if you’d like a reply.'),
+  F('Understory feedback from a school', 'Send feedback', ('name', 'Your name', True), ('text', 'School', True), ('text', 'Your role', False), ('email', 'Email (optional)', False), ('textarea', 'What worked?', False), ('textarea', 'What was wrong, confusing or missing?', True))]),
  'students-and-families': ('For students and families', [
   P('You don’t need a plan, a passion or a perfect résumé to start. You need about five minutes.'),
   H('How it works'),
@@ -57,7 +62,7 @@ PAGES = {
   P('If you use a form on this website, we receive what you type and use it only to reply and improve Understory. Please don’t include students’ names.'),
   H('Younger students'),
   P('Understory isn’t designed for children under 13.'),
-  P('Questions? [Add a contact email you’re comfortable making public.]')]),
+  P('Questions? Use the form on the <a href="/about/">About and contact page</a>.')]),
  'about': ('About and contact', [
   P('Understory is named for the layer of a forest where young trees grow.'),
   H('Why it exists'),
@@ -67,7 +72,8 @@ PAGES = {
   H('Found a mistake?'),
   P('Tell us which page and what’s wrong, and we’ll fix it or take it down.'),
   H('Contact'),
-  P('[Add a contact form or a public email address here.]')])}
+  P('Please don’t include students’ names. We need your email only to reply.'),
+  F('Understory message', 'Send message', ('name', 'Your name', True), ('email', 'Email', True), ('textarea', 'Message', True))])}
 here = pathlib.Path(__file__).parent; nav = ''.join(f'<a href="#{k}">{t}</a>' for k, (t, _) in PAGES.items()); out = []
 for k, (t, b) in PAGES.items():
     (here / f'{k}.html').write_text('\n\n'.join(b) + '\n')

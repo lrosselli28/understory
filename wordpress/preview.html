@@ -122,8 +122,47 @@
 <h2 class="wp-block-heading">Send feedback</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph -->
-<p>[Add your feedback form here. Ask for: name, school, role, what worked, what didn’t. Don’t ask for student names.]</p>
-<!-- /wp:paragraph --></article><article id="students-and-families"><h1>For students and families</h1><!-- wp:paragraph -->
+<p>Please don’t include students’ names. Add your email only if you’d like a reply.</p>
+<!-- /wp:paragraph -->
+<!-- wp:jetpack/contact-form {"subject":"Understory feedback from a school"} -->
+<div class="wp-block-jetpack-contact-form"><!-- wp:jetpack/field-name {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"Your name"} /-->
+
+<!-- wp:jetpack/input {"type":"text"} /--></div>
+<!-- /wp:jetpack/field-name -->
+
+<!-- wp:jetpack/field-text {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"School"} /-->
+
+<!-- wp:jetpack/input {"type":"text"} /--></div>
+<!-- /wp:jetpack/field-text -->
+
+<!-- wp:jetpack/field-text {"required":false} -->
+<div><!-- wp:jetpack/label {"label":"Your role"} /-->
+
+<!-- wp:jetpack/input {"type":"text"} /--></div>
+<!-- /wp:jetpack/field-text -->
+
+<!-- wp:jetpack/field-email {"required":false} -->
+<div><!-- wp:jetpack/label {"label":"Email (optional)"} /-->
+
+<!-- wp:jetpack/input {"type":"email"} /--></div>
+<!-- /wp:jetpack/field-email -->
+
+<!-- wp:jetpack/field-textarea {"required":false} -->
+<div><!-- wp:jetpack/label {"label":"What worked?"} /-->
+
+<!-- wp:jetpack/input {"type":"textarea"} /--></div>
+<!-- /wp:jetpack/field-textarea -->
+
+<!-- wp:jetpack/field-textarea {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"What was wrong, confusing or missing?"} /-->
+
+<!-- wp:jetpack/input {"type":"textarea"} /--></div>
+<!-- /wp:jetpack/field-textarea -->
+
+<!-- wp:jetpack/button {"element":"button","text":"Send feedback"} /--></div>
+<!-- /wp:jetpack/contact-form --></article><article id="students-and-families"><h1>For students and families</h1><!-- wp:paragraph -->
 <p>You don’t need a plan, a passion or a perfect résumé to start. You need about five minutes.</p>
 <!-- /wp:paragraph -->
 <!-- wp:heading {"level":2} -->
@@ -206,7 +245,7 @@
 <p>Understory isn’t designed for children under 13.</p>
 <!-- /wp:paragraph -->
 <!-- wp:paragraph -->
-<p>Questions? [Add a contact email you’re comfortable making public.]</p>
+<p>Questions? Use the form on the <a href="/about/">About and contact page</a>.</p>
 <!-- /wp:paragraph --></article><article id="about"><h1>About and contact</h1><!-- wp:paragraph -->
 <p>Understory is named for the layer of a forest where young trees grow.</p>
 <!-- /wp:paragraph -->
@@ -238,5 +277,26 @@
 <h2 class="wp-block-heading">Contact</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph -->
-<p>[Add a contact form or a public email address here.]</p>
-<!-- /wp:paragraph --></article></html>
+<p>Please don’t include students’ names. We need your email only to reply.</p>
+<!-- /wp:paragraph -->
+<!-- wp:jetpack/contact-form {"subject":"Understory message"} -->
+<div class="wp-block-jetpack-contact-form"><!-- wp:jetpack/field-name {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"Your name"} /-->
+
+<!-- wp:jetpack/input {"type":"text"} /--></div>
+<!-- /wp:jetpack/field-name -->
+
+<!-- wp:jetpack/field-email {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"Email"} /-->
+
+<!-- wp:jetpack/input {"type":"email"} /--></div>
+<!-- /wp:jetpack/field-email -->
+
+<!-- wp:jetpack/field-textarea {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"Message"} /-->
+
+<!-- wp:jetpack/input {"type":"textarea"} /--></div>
+<!-- /wp:jetpack/field-textarea -->
+
+<!-- wp:jetpack/button {"element":"button","text":"Send message"} /--></div>
+<!-- /wp:jetpack/contact-form --></article></html>

@@ -37,5 +37,27 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>[Add a contact form or a public email address here.]</p>
+<p>Please don’t include students’ names. We need your email only to reply.</p>
 <!-- /wp:paragraph -->
+
+<!-- wp:jetpack/contact-form {"subject":"Understory message"} -->
+<div class="wp-block-jetpack-contact-form"><!-- wp:jetpack/field-name {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"Your name"} /-->
+
+<!-- wp:jetpack/input {"type":"text"} /--></div>
+<!-- /wp:jetpack/field-name -->
+
+<!-- wp:jetpack/field-email {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"Email"} /-->
+
+<!-- wp:jetpack/input {"type":"email"} /--></div>
+<!-- /wp:jetpack/field-email -->
+
+<!-- wp:jetpack/field-textarea {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"Message"} /-->
+
+<!-- wp:jetpack/input {"type":"textarea"} /--></div>
+<!-- /wp:jetpack/field-textarea -->
+
+<!-- wp:jetpack/button {"element":"button","text":"Send message"} /--></div>
+<!-- /wp:jetpack/contact-form -->

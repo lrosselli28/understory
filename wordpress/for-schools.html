@@ -91,5 +91,45 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>[Add your feedback form here. Ask for: name, school, role, what worked, what didn’t. Don’t ask for student names.]</p>
+<p>Please don’t include students’ names. Add your email only if you’d like a reply.</p>
 <!-- /wp:paragraph -->
+
+<!-- wp:jetpack/contact-form {"subject":"Understory feedback from a school"} -->
+<div class="wp-block-jetpack-contact-form"><!-- wp:jetpack/field-name {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"Your name"} /-->
+
+<!-- wp:jetpack/input {"type":"text"} /--></div>
+<!-- /wp:jetpack/field-name -->
+
+<!-- wp:jetpack/field-text {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"School"} /-->
+
+<!-- wp:jetpack/input {"type":"text"} /--></div>
+<!-- /wp:jetpack/field-text -->
+
+<!-- wp:jetpack/field-text {"required":false} -->
+<div><!-- wp:jetpack/label {"label":"Your role"} /-->
+
+<!-- wp:jetpack/input {"type":"text"} /--></div>
+<!-- /wp:jetpack/field-text -->
+
+<!-- wp:jetpack/field-email {"required":false} -->
+<div><!-- wp:jetpack/label {"label":"Email (optional)"} /-->
+
+<!-- wp:jetpack/input {"type":"email"} /--></div>
+<!-- /wp:jetpack/field-email -->
+
+<!-- wp:jetpack/field-textarea {"required":false} -->
+<div><!-- wp:jetpack/label {"label":"What worked?"} /-->
+
+<!-- wp:jetpack/input {"type":"textarea"} /--></div>
+<!-- /wp:jetpack/field-textarea -->
+
+<!-- wp:jetpack/field-textarea {"required":true} -->
+<div><!-- wp:jetpack/label {"label":"What was wrong, confusing or missing?"} /-->
+
+<!-- wp:jetpack/input {"type":"textarea"} /--></div>
+<!-- /wp:jetpack/field-textarea -->
+
+<!-- wp:jetpack/button {"element":"button","text":"Send feedback"} /--></div>
+<!-- /wp:jetpack/contact-form -->
