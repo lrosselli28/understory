@@ -1,6 +1,6 @@
 """Writes each page as WordPress block markup (paste into the Code editor) and one preview.html."""
 import html, pathlib
-APP = 'https://lrosselli28.github.io/understory/'
+APP = 'https://understoryli.org/'
 H = lambda t, n=2: f'<!-- wp:heading {{"level":{n}}} -->\n<h{n} class="wp-block-heading">{t}</h{n}>\n<!-- /wp:heading -->'
 P = lambda t: f'<!-- wp:paragraph -->\n<p>{t}</p>\n<!-- /wp:paragraph -->'
 L = lambda *i: '<!-- wp:list -->\n<ul class="wp-block-list">' + ''.join(f'<!-- wp:list-item -->\n<li>{x}</li>\n<!-- /wp:list-item -->' for x in i) + '</ul>\n<!-- /wp:list -->'
