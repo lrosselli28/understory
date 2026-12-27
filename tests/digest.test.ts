@@ -1,0 +1,16 @@
+import { expect, test } from 'vitest';
+import { hits, pickDigest, type Prefs } from '../supabase/functions/_shared/digest';
+import { OPPS } from '../src/data/opportunities';
+import { emptyProfile } from '../src/engine/profile';
+import { matchOpps } from '../src/engine/match';
+import { coldEmail } from '../src/engine/email';
+import { ORGS } from '../src/data/orgs';
+import { FIELDS, NEW_CLUB } from '../src/data/fields';
+import { SCHOOLS } from '../src/data/schools';
+const base: Prefs = { freq: 'weekly', kinds: [], fields: ['marine'], regions: ['Long Island', 'National'], times: [], free: true, deadlines: true, grade: 10, searches: [] }, now = '2027-01-20';
+test('digest respects grade, budget, area and closed dates', () => { const d = pickDigest(OPPS, base, now); expect(d.fresh.length).toBeGreaterThan(0); for (const o of [...d.fresh, ...d.closing]) { expect(o.g[0]).toBeLessThanOrEqual(10); expect(['Free', 'Paid to you']).toContain(o.cost); expect(base.regions).toContain(o.region); if (o.deadline) expect(o.deadline >= now).toBe(true); } });
+test('digest never repeats a suggestion, but reminds about saved deadlines', () => { const a = pickDigest(OPPS, base, now).fresh.map(o => o.id), b = pickDigest(OPPS, base, now, a).fresh.map(o => o.id); expect(b.some(x => a.includes(x))).toBe(false); const s = OPPS.find(o => o.deadline === '2027-02-05')!; expect(pickDigest(OPPS, { ...base, grade: 11, fields: ['arts'] }, now, [s.id], [s.id]).closing).toContain(s); });
+test('saved searches widen a digest', () => { const j = { field: 'law', kind: 'Competition' }; const d = pickDigest(OPPS, { ...base, fields: ['none'], kinds: ['Publication'], searches: [JSON.stringify(j)] }, now); expect(d.fresh.some(o => hits(o, j))).toBe(true); });
+test('residents-only programs reach residents only', () => { const id = OPPS.find(o => o.t === 'ARISE')!.id, li = SCHOOLS.find(s => s.county === 'Suffolk')!.id, nyc = SCHOOLS.find(s => /Brooklyn|Bronx|Manhattan/.test(s.town))!.id, f = (schoolId?: string) => matchOpps({ ...emptyProfile(), schoolId, fields: ['cs'] }).find(m => m.o.id === id)!.fits; expect([f(), f(li), f(nyc)]).toEqual([false, false, true]); });
+test('email subjects and openings read as sentences', () => { for (const o of ORGS) for (const ask of o.asks) { const d = coldEmail(emptyProfile(), o, { ask, noticed: 'your work on eelgrass', question: '', proof: '', tone: 'warm' }); expect(d.subject).toMatch(/^High school student with (an?|two) /); expect(d.body).toContain('I was interested to see your work on eelgrass.'); } });
+test('every field can name a new club', () => { for (const f of FIELDS) expect(NEW_CLUB[f.id]).toMatch(/^an? /); });

@@ -1,0 +1,8 @@
+project_id = "understory"
+[functions.advisor]
+verify_jwt = true
+# These two check their own secret or token.
+[functions.digest]
+verify_jwt = false
+[functions.unsubscribe]
+verify_jwt = false
