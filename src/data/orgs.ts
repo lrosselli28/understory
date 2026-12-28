@@ -1,5 +1,5 @@
 /** Outreach directory: real organizations and their public sites.
- *  These are potential contacts, not advertised openings. We store no personal names or email addresses. */
+ *  These are potential contacts, not advertised openings. People are listed only in professors.ts, from their universities' public pages. */
 export type Ask = 'Mentorship' | 'Informational chat' | 'Job shadowing' | 'Volunteering' | 'Research assistance' | 'Project collaboration' | 'Internship';
 export interface Org { id: string; name: string; type: string; area: string; lat: number; lon: number; f: string[]; subj: string; asks: Ask[]; angle: string; where: string; url: string }
 const A: Record<string, Ask> = { m: 'Mentorship', c: 'Informational chat', s: 'Job shadowing', v: 'Volunteering', r: 'Research assistance', p: 'Project collaboration', i: 'Internship' };

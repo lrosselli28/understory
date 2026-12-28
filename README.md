@@ -2,7 +2,7 @@
 
 A personal extracurricular and career pathway planner for students in grades 6 to 12 on Long Island and in New York City. A student answers questions one at a time. The site builds a pathway, a school strategy, an opportunity map, outreach drafts, a career explorer, a course plan, a college list, a résumé, a planner and a tree that grows as they finish real things.
 
-It runs as a static site with no accounts and no keys. Adding the optional backend turns on synced accounts, email digests and the Claude advisor.
+It runs as a static site with no accounts and no keys. Adding the optional backend turns on synced accounts, email digests and an AI advisor.
 
 ## Grades 6 and 7
 
@@ -31,13 +31,13 @@ Everything on screen: onboarding, pathways, school tools, map, outreach, careers
 
 ## What the backend adds
 
-Synced accounts by email link, digests by email, and the Claude advisor. See [docs/backend.md](docs/backend.md).
+Synced accounts by email link, digests by email, and an AI advisor. See [docs/backend.md](docs/backend.md).
 
 ## Where things are
 
 | Path | What it holds |
 | --- | --- |
-| `src/data` | Fields, careers, wages, schools, opportunities, organizations, map outlines |
+| `src/data` | Fields, careers, wages, schools, opportunities, organizations, professors, map outlines |
 | `src/engine` | Matching, pathways, growth, planner, emails, on-device advisor. Plain functions, no interface code |
 | `src/lib` | State, routing, optional cloud, AI provider choice |
 | `src/ui`, `src/pages` | Interface |

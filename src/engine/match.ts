@@ -2,8 +2,9 @@ import { FIELDS, FIELD } from '../data/fields';
 import { CAREER } from '../data/careers';
 import { OPPS, type Opp } from '../data/opportunities';
 import { ORGS, type Org } from '../data/orgs';
+import { PROFS, type Prof } from '../data/professors';
 import { SCHOOLS } from '../data/schools';
-import { nervous, young, type Profile } from './profile';
+import { FREE, STYLE, nervous, young, type Profile } from './profile';
 
 /** Rank all fields for a student. Returns every field with a score and the reasons behind it. */
 export function rankFields(p: Profile) {
@@ -16,6 +17,9 @@ export function rankFields(p: Profile) {
     const m = p.motive.filter(x => (f.motive as string[]).includes(x)); if (m.length) { s += m.length * 7; why.push('it fits what motivates you'); }
     const v = p.values.filter(x => f.values.includes(x)); s += v.length * 3;
     const sk = p.skills; if ((sk.math ?? 3) >= 4 && f.with.includes('data')) s += 3; if ((sk.writing ?? 3) >= 4 && f.with.includes('ideas')) s += 3; if ((sk.technical ?? 3) >= 4 && f.with.includes('tech')) s += 3; if ((sk.social ?? 3) >= 4 && f.with.includes('people')) s += 3; if ((sk.creativity ?? 3) >= 4 && (f.motive as string[]).includes('create')) s += 4;
+    const tk = p.tasks[f.id]; if (tk) { s += tk === 3 ? 24 : tk === 2 ? 5 : -16; if (tk === 3) why.push('you liked the sound of the work'); }
+    const lv = p.loves.filter(x => f.subjects.includes(x)); if (lv.length) { s += Math.min(12, lv.length * 5); why.push(`you like ${lv.slice(0, 2).map(x => /^English/.test(x) ? x : x.toLowerCase()).join(' and ')}`); } s -= p.dreads.filter(x => f.subjects.includes(x)).length * 2;
+    for (const k of p.free) { const o = FREE[k]; if (o?.w && (f.with as string[]).includes(o.w)) s += 2; if (o?.m && (f.motive as string[]).includes(o.m)) s += 2; }
     return { f, s, why };
   }).sort((a, b) => b.s - a.s);
 }
@@ -42,9 +46,13 @@ export function matchOpps(p: Profile, fieldId?: string, now = today()): Match[] 
     if (o.f.includes(a)) { s += 40; why.push(`Fits ${FIELD[a].short.toLowerCase()}`); } else if (o.f.includes(b)) { s += 20; why.push(`Fits your interest in ${FIELD[b].short.toLowerCase()}`); } else if (o.f.includes('*')) { s += 10; why.push('Open to any interest'); }
     const mi = h && o.lat ? miles(km(h, o as { lat: number; lon: number })) : undefined;
     if (mi !== undefined) { s += mi <= 8 ? 16 : mi <= 18 ? 10 : mi <= 35 ? 3 : -8; if (mi <= 18) why.push(`About ${mi} miles from school`); if (p.travel === 'walk' && mi > 12) s -= 6; }
-    else if (o.region === 'National') { s += 6; why.push('Can be done from home or school'); }
+    else if (o.region === 'National' || o.region === 'Global') { s += 6; why.push('Can be done from home or school'); }
     if (!h && county && (o.region === 'New York City' || o.region === 'Long Island')) s += (o.region === 'New York City') === city ? 10 : -6;
     if (p.regions.includes(o.region)) s += 5;
+    if (!o.lat && p.scale.length) s += p.scale.includes(o.region === 'Global' ? 'world' : 'nation') ? 7 : p.scale.includes('near') && p.scale.length === 1 ? -8 : 0;
+    const way = o.way?.find(x => p.style.includes(x)); if (way) { s += 9; why.push(`You’d like to ${STYLE[way][0].toLowerCase() + STYLE[way].slice(1)}`); }
+    if (p.seasons.length && /summer/i.test(o.when)) s += p.seasons.includes('summer') ? 5 : -5;
+    if (o.kind === 'Research' && p.contact.includes('research')) s += 6; if (o.kind === 'Volunteer' && p.contact.includes('volunteer')) s += 6;
     if (o.cost === 'Paid to you') { s += p.budget === 0 ? 8 : 4; why.push('Pays you'); }
     if (o.cost === 'High cost') { s -= p.budget === 0 ? 30 : p.budget === 1 ? 12 : 0; if (p.budget < 2) block = 'Costs more than the budget you gave. Ask about aid.'; }
     if (o.reach === 3) { s += p.grade >= 11 ? 4 : -8; if (nervous(p, 'apply')) s -= 6; why.push('Very selective, so treat it as a stretch'); }
@@ -62,6 +70,12 @@ export function matchOpps(p: Profile, fieldId?: string, now = today()): Match[] 
 }
 const gradeWord = (g: number) => g > 12 ? 'after graduation' : `${g}th grade`;
 
+/** Professors for a field. The order differs from student to student, so one person doesn't get every email. */
+export function matchProfs(p: Profile, fieldId?: string): Prof[] {
+  const f = fieldId ?? rankFields(p)[0].f.id, city = countyOf(p) === 'New York City', key = `${p.name}${p.schoolName}${p.goal}${p.wonder}${p.hours}`, mix = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return ((h ^ (h >>> 13)) >>> 0) % 997; };
+  const sc = (x: Prof) => (x.f[0] === f ? 2 : 0) + ((x.dept.area === 'New York City') === city ? 1 : 0) + (x.topic ? 0.5 : 0) + mix(key + x.id) / 997 * 1.5;
+  return PROFS.filter(x => x.f.includes(f)).sort((a, b) => sc(b) - sc(a));
+}
 export interface OrgMatch { o: Org; s: number; mi?: number }
 export function matchOrgs(p: Profile, fieldId?: string): OrgMatch[] {
   const r = rankFields(p), a = fieldId ?? r[0].f.id, b = r.find(x => x.f.id !== a)!.f.id, h = home(p);
