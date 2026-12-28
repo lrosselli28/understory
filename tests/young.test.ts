@@ -6,7 +6,7 @@ import { contextFor, localReply } from '../src/engine/advisor';
 import { matchOpps } from '../src/engine/match';
 import { allSteps, buildPathway } from '../src/engine/pathway';
 import { buildTasks, buildWeek, defaultSettings, fourYears } from '../src/engine/planner';
-import { AREAS, emptyProfile, gradeName, type Profile } from '../src/engine/profile';
+import { AREAS, aiAllowed, emptyProfile, gradeName, type Profile } from '../src/engine/profile';
 const NOW = '2026-12-28', mk = (x: Partial<Profile>): Profile => ({ ...emptyProfile(), grade: 6, hours: 3, ...x });
 describe('grades 6 and 7', () => {
   it('has a starter project for every field', () => { for (const f of FIELDS) expect(YOUNG[f.id], f.id).toBeTruthy(); expect(gradeName(6)).toBe('6th grade'); });
@@ -35,3 +35,4 @@ describe('city and closed listings', () => {
   it('never puts a closed listing in a plan', () => { for (const f of FIELDS) for (const grade of [6, 7, 8, 9, 10, 11, 12]) for (const s of allSteps(buildPathway(mk({ grade, hours: 10, fields: [f.id] }), undefined, NOW))) if (s.opp) expect(OPP[s.opp].closed).toBe(false); });
   it('gives every confirmed listing a check date', () => { for (const o of OPPS) expect(!!o.checked, o.t).toBe(o.status === 'dated'); });
 });
+it('keeps generative AI off through 8th grade', () => { expect([6, 7, 8, 9, 12].map(grade => aiAllowed({ grade }))).toEqual([false, false, false, true, true]); });

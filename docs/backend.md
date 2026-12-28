@@ -51,7 +51,7 @@ The site sends a question and a summary of the plan. The summary leaves out the 
 
 ## Before real students use it
 
-- Rewrite the Privacy page in `src/pages/Info.tsx` first. It says nothing is sent to us, which stops being true once accounts, email or the Claude advisor are on.
+- Rewrite the Privacy page and the Student privacy section for schools in `src/pages/Info.tsx` first. It says nothing is sent to us, which stops being true once accounts, email or the Claude advisor are on.
 - Get legal advice on minors' data: COPPA, New York's Child Data Protection Act and Education Law 2-d if schools take part. Publish a privacy policy and terms.
 - Sign-up says 13 or older but doesn't verify age.
 - Turn on database backups and error monitoring.

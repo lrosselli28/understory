@@ -1,4 +1,5 @@
 import { SYSTEM, contextFor, localReply, type Act } from '../engine/advisor';
+import { aiAllowed } from '../engine/profile';
 import { cloud, cloudReady } from './cloud';
 import { get, pathwayOf, type Msg } from './store';
 /** Advisor providers, tried in order:
@@ -10,7 +11,7 @@ type Sample = (input: { role: 'user' | 'assistant'; content: string }[], o?: { o
 declare global { interface Window { claude?: { use?: (n: string) => Promise<unknown> } } }
 const host: Promise<Sample | null> = (async () => { try { return ((await window.claude?.use?.('sample')) as Sample) ?? null; } catch { return null; } })();
 let hostOk = false; host.then(h => { hostOk = !!h; });
-export const aiMode = () => (cloudReady && get().account?.mode === 'cloud' ? 'server' : hostOk ? 'host' : 'device');
+export const aiMode = () => (!aiAllowed(get().profile) ? 'device' : cloudReady && get().account?.mode === 'cloud' ? 'server' : hostOk ? 'host' : 'device');
 const urgent = /suicid|kill myself|self.?harm|hurt myself|want to die|abus/i;
 
 export async function ask(q: string, onText: (t: string) => void): Promise<{ text: string; via: Msg['via']; acts?: Act[] }> {

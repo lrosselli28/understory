@@ -38,6 +38,8 @@ export const weaknesses = (p: Profile) => skillsOf(p, v => v <= 2);
 export const nervous = (p: Profile, a: ActionId) => (p.comfort[a] ?? 3) <= 2;
 /** Grades 6 and 7 get a simpler plan: no name or school asked for, an adult makes first contact, and college waits. */
 export const young = (p: { grade: number }) => p.grade <= 7;
+/** Generative AI is off through 8th grade, even where the Claude advisor is turned on. */
+export const aiAllowed = (p: { grade: number }) => p.grade > 8;
 export const AREAS = ['Nassau', 'Suffolk', 'New York City'];
 export const gradeName = (g: number) => ({ 6: '6th grade', 7: '7th grade', 8: '8th grade', 9: '9th grade', 10: '10th grade', 11: '11th grade', 12: '12th grade' } as Record<number, string>)[g] ?? 'After high school';
 /** Pull club names out of text pasted from a school site. */
