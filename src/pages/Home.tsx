@@ -23,7 +23,7 @@ export function Home() {
   const soon = OPPS.filter(o => o.deadline && o.g[0] <= 12 && daysTo(o.deadline) >= 0).sort((a, b) => a.deadline!.localeCompare(b.deadline!)).slice(0, 5);
   return <>
     <section className="hero"><div className="scene"><Tree done={done} names={{ marine: 'Marine science' }} label={`Example growth tree with ${n} milestones`} /></div>
-      <div className="hero-in"><h1>Extracurriculars that fit the student you are</h1><p>Tell us what you like, what scares you and what your school offers. We’ll build a pathway around that. It’s free, and you don’t need an account.</p>
+      <div className="hero-in"><h1>Extracurriculars that fit the student you are</h1><p>Tell us what you like, what scares you and what your school offers. We’ll build a pathway around that. It’s for grades 6 to 12, it’s free, and you don’t need an account.</p>
         {p.done ? <div className="row"><button className="btn bloom" onClick={() => go('pathway')}>Back to my {pathwayOf(s).field.short.toLowerCase()} pathway</button><button className="btn glass" onClick={() => go('dashboard')}>Open my dashboard</button></div>
           : <div className="ask"><strong>What pulls you in?</strong><div className="chips">{['marine', 'medicine', 'cs', 'economics', 'journalism', 'engineering', 'arts', 'law'].map(x => FIELDS.find(q => q.id === x)!).map(x => <Chip key={x.id} on={p.fields.includes(x.id)} onClick={() => setProfile({ fields: flip(p.fields, x.id, 5) })}>{x.short}</Chip>)}<Chip on={p.unsure} onClick={() => setProfile({ unsure: !p.unsure })}>I’m not sure yet</Chip></div><button className="btn bloom" onClick={() => go('start')}>{p.fields.length || p.unsure ? 'Continue' : 'Build my pathway'}</button></div>}
       </div>

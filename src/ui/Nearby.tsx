@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FIELD, FIELDS } from '../data/fields';
 import { mapsUrl, NEARBY } from '../data/nearby';
+import { young } from '../engine/profile';
 import { home, rankFields } from '../engine/match';
 import { go } from '../lib/router';
 import { set, useStore } from '../lib/store';
@@ -9,6 +10,7 @@ import { Out } from './bits';
 export function Nearby({ field, brief }: { field?: string; brief?: boolean }) {
   const s = useStore(), p = s.profile, town = home(p)?.town, [pick, setPick] = useState<string>(), [name, setName] = useState(''), [kind, setKind] = useState(''), f = pick ?? field ?? rankFields(p)[0].f.id, l = NEARBY[f];
   const write = () => { const n = name.trim(); if (!n) return; const old = s.places.find(x => x.name.toLowerCase() === n.toLowerCase() && x.field === f), id = old?.id ?? 'my-' + Date.now(); if (!old) set({ places: [...s.places, { id, name: n, field: f, kind: kind && l.some(k => k.n === kind) ? kind : l[0].n }] }); setName(''); go('outreach-' + id); };
+  if (young(p)) return null; // these links lead to writing to a business
   if (brief) return <><ul className="olist">{l.slice(0, 3).map(k => <li key={k.n}><strong>{k.n}</strong><span>{k.ask}.</span><Out href={mapsUrl(k.n, town)}>Find near {town ?? 'me'}</Out></li>)}</ul><a href="#outreach">Write to one</a></>;
   return <div className="nearby"><div className="nhead"><h2>Local businesses to look for</h2><p>Most small businesses never post an opportunity, but many will talk to a student who asks well. These links search Google Maps{town ? ` around ${town}` : ' around you'}, so you’ll see what’s really there.</p><select id="nb-f" aria-label="Field for local businesses" value={f} onChange={e => { setPick(e.target.value); setKind(''); }}>{FIELDS.map(x => <option key={x.id} value={x.id}>{x.short}</option>)}</select></div>
     <ul className="kinds">{l.map(k => <li key={k.n}><h3>{k.n}</h3><p>{k.ask}.</p><Out href={mapsUrl(k.n, town)}>Find near {town ?? 'me'}</Out></li>)}</ul>

@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { hits, parseSearch, pickDigest, statusLine, TIMES } from '../../supabase/functions/_shared/digest';
 import { FIELD, FIELDS } from '../data/fields';
 import { OPPS } from '../data/opportunities';
-import { canLive, daysTo, home, niceDate, topFields, today } from '../engine/match';
-import { gradeName } from '../engine/profile';
+import { canLive, daysTo, countyOf, niceDate, topFields, today } from '../engine/match';
+import { gradeName, young } from '../engine/profile';
 import { cloudReady, saveAlerts, unsubscribe } from '../lib/cloud';
 import { set, toast, useStore, withAccount, type Alerts } from '../lib/store';
 import { Chip, flip, Icon, Out, PageHead, SaveOpp } from '../ui/bits';
 const KINDS = [...new Set(OPPS.map(o => o.kind))], REG = [...new Set(OPPS.map(o => o.region))];
 export function AlertsPage() {
   const s = useStore(), a = s.alerts, p = s.profile, [busy, setBusy] = useState(false), t = topFields(p), fields = a.fields.length ? a.fields : p.done || p.fields.length ? [...new Set([...p.fields, t.primary.id])] : [];
-  const up = (x: Partial<Alerts>) => set(y => ({ alerts: { ...y.alerts, ...x } })), d = pickDigest(OPPS.filter(o => canLive(o, home(p)?.county)), { ...a, fields, grade: p.grade }, today(), [], s.saved), cloud = s.account?.mode === 'cloud';
+  const up = (x: Partial<Alerts>) => set(y => ({ alerts: { ...y.alerts, ...x } })), d = pickDigest(OPPS.filter(o => !o.closed && canLive(o, countyOf(p))), { ...a, fields, grade: p.grade }, today(), [], s.saved), cloud = s.account?.mode === 'cloud';
   const turn = () => withAccount('Alerts need somewhere to live. Save your plan and we’ll keep these settings with it.', async () => { const on = !a.on; set(y => ({ alerts: { ...y.alerts, on, fields } })); if (cloud) { setBusy(true); try { await saveAlerts(); toast(on ? 'Alerts are on. Every email has an unsubscribe link.' : 'Alerts are off.'); } catch { up({ on: !on }); toast('That didn’t save. Try again in a minute.'); } setBusy(false); } else toast(on ? 'Settings saved. New matches will show here when you visit.' : 'Alerts are off.'); });
   const search = (j: string) => { const x = parseSearch(j); return [x.field && FIELD[x.field]?.short, x.kind, x.free && 'free', x.q && `“${x.q}”`].filter(Boolean).join(', '); };
   return <><div className="band tight"><PageHead t="Alerts that only show up when they’re useful"><p>Choose what you want to hear about. The preview is built from today’s directory using exactly the rules the email uses.</p></PageHead></div>
@@ -24,7 +24,7 @@ export function AlertsPage() {
       <p className="fine">Filtered to {gradeName(p.grade)}. <a href="#start">Change grade</a></p>
       {a.searches.length > 0 && <fieldset><legend>Saved searches</legend><ul className="plain">{a.searches.map(j => <li key={j} className="row"><span>{search(j)} ({OPPS.filter(o => hits(o, parseSearch(j))).length})</span><button className="ico" aria-label="Remove search" onClick={() => up({ searches: a.searches.filter(x => x !== j) })}><Icon n="x" s={16} /></button></li>)}</ul></fieldset>}
       <button className={'btn' + (a.on ? ' soft' : '')} onClick={turn} disabled={busy}>{a.on ? 'Turn alerts off' : 'Turn alerts on'}</button>
-      <p className="note">{cloud ? `Emails go to ${s.account!.email}. Unsubscribe with one click, here or in any email.` : cloudReady ? 'Sign in with your email to receive these. On this device alone, matches appear on this page.' : 'Email sending isn’t connected in this version. Your settings are saved, and matches appear on this page whenever you visit.'}</p></div>
+      <p className="note">{cloud ? `Emails go to ${s.account!.email}. Unsubscribe with one click, here or in any email.` : cloudReady && !young(p) ? 'Sign in with your email to receive these. On this device alone, matches appear on this page.' : 'Email sending isn’t connected in this version. Your settings are saved, and matches appear on this page whenever you visit.'}</p></div>
       <article className="mail" aria-label="Digest preview"><header><small>Preview of your {a.freq} digest</small><h2>{d.closing.length ? `${d.closing.length} closing soon, ${d.fresh.length} to look at` : d.fresh.length ? `${d.fresh.length} that fit you` : 'Nothing worth your time right now'}</h2></header>
         {d.closing.length > 0 && <><h3>Closing soon</h3>{d.closing.map(o => <div key={o.id} className="mi"><strong>{o.t}</strong><span>{o.org}. {niceDate(o.deadline!)}, {daysTo(o.deadline!)} days left.</span><div className="row"><Out href={o.url}>Official page</Out><SaveOpp id={o.id} /></div></div>)}</>}
         {d.fresh.length > 0 && <><h3>Fits your interests</h3>{d.fresh.map(o => <div key={o.id} className="mi"><strong>{o.t}</strong><span>{o.org}. {o.kind}. {o.cost}.</span><small>{statusLine(o)}</small><div className="row"><Out href={o.url}>Official page</Out><SaveOpp id={o.id} /></div></div>)}</>}

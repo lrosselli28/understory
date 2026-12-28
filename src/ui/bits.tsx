@@ -4,6 +4,7 @@ import { cloudReady, signIn } from '../lib/cloud';
 import { useState } from 'react';
 import { CHECKED, type Opp } from '../data/opportunities';
 import { niceDate } from '../engine/match';
+import { young } from '../engine/profile';
 
 export const I = { check: 'M4 12.5l5 5L20 6.5', x: 'M6 6l12 12M18 6L6 18', chat: 'M4 5h16v11H10l-5 4v-4H4z', menu: 'M4 7h16M4 12h16M4 17h16', leaf: 'M12 21v-9M12 14Q4 14 4 6q8 0 8 8zM12 11q0-7 8-7 0 8-8 7z', book: 'M6 4h12v17l-6-4-6 4z', out: 'M8 16L17 7M9 7h8v8', pin: 'M12 21s7-6.6 7-12a7 7 0 1 0-14 0c0 5.400 7 12 7 12zM12 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z' };
 export const Icon = ({ n, s = 20 }: { n: keyof typeof I; s?: number }) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={I[n]} /></svg>;
@@ -24,15 +25,15 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 }
 export function SaveDialog() { const { save } = useUi(); return save ? <SaveForm save={save} /> : null; }
 function SaveForm({ save }: { save: string }) {
-  const s = useStore(), [name, setName] = useState(s.profile.name), [email, setEmail] = useState(''), [state, setState] = useState('');
+  const s = useStore(), kid = young(s.profile), cloud = cloudReady && !kid, [name, setName] = useState(s.profile.name), [email, setEmail] = useState(''), [state, setState] = useState('');
   const close = () => setUi({ save: undefined }), device = () => { set(x => ({ account: { name: name || 'You', mode: 'device' }, profile: { ...x.profile, name: name || x.profile.name } })); close(); toast('Saved on this device. Your tree will be here when you come back.'); };
   return <Dialog title="Keep what you’ve started" onClose={close}><p>{save}</p>
     <p>Saving keeps your tree, plan, outreach and schedule between visits. Everything you’ve already done carries over, and it’s free.</p>
-    <label>What should we call you?<input id="save-name" value={name} onChange={e => setName(e.target.value)} placeholder="First name is enough" autoComplete="given-name" /></label>
-    {cloudReady && <form onSubmit={async e => { e.preventDefault(); setState('Sending…'); try { await signIn(email); setState('Check your email for a sign-in link.'); } catch { setState('That didn’t send. Check the address and try again.'); } }}><label>Email, to use it on any device<input id="save-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label><button className="btn">Email me a sign-in link</button><p role="status">{state}</p></form>}
-    <div className="row"><button className={'btn' + (cloudReady ? ' soft' : '')} onClick={device}>Save on this device</button><button className="link" onClick={close}>Not now</button></div>
-    <p className="fine">{cloudReady ? 'You must be 13 or older to create an account.' : 'This version stores your plan in this browser only. Nothing is sent to us. On a shared computer, erase it from the About page when you’re finished.'}</p></Dialog>;
+    {!kid && <label>What should we call you?<input id="save-name" value={name} onChange={e => setName(e.target.value)} placeholder="First name is enough" autoComplete="given-name" /></label>}
+    {cloud && <form onSubmit={async e => { e.preventDefault(); setState('Sending…'); try { await signIn(email); setState('Check your email for a sign-in link.'); } catch { setState('That didn’t send. Check the address and try again.'); } }}><label>Email, to use it on any device<input id="save-email" type="email" required value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" /></label><button className="btn">Email me a sign-in link</button><p role="status">{state}</p></form>}
+    <div className="row"><button className={'btn' + (cloud ? ' soft' : '')} onClick={device}>Save on this device</button><button className="link" onClick={close}>Not now</button></div>
+    <p className="fine">{cloud ? 'You must be 13 or older to create an account.' : 'This version stores your plan in this browser only. Nothing is sent to us. On a shared computer, erase it from the About page when you’re finished.'}</p></Dialog>;
 }
-export function OppStatus({ o }: { o: Opp }) { return o.status === 'dated' ? <span className="tag ok">Checked {niceDate(CHECKED)}</span> : <span className="tag">Confirm this year’s dates</span>; }
+export function OppStatus({ o }: { o: Opp }) { return o.closed ? <span className="tag">Closed for this year</span> : o.status === 'dated' ? <span className="tag ok">Checked {niceDate(o.checked ?? CHECKED)}</span> : <span className="tag">Confirm this year’s dates</span>; }
 export function SaveOpp({ id }: { id: string }) { const s = useStore(), on = s.saved.includes(id); return <button className={'btn small ' + (on ? 'done' : 'soft')} aria-pressed={on} onClick={() => withAccount('Save opportunities to compare them and see their deadlines in your planner.', () => { set(x => ({ saved: flip(x.saved, id) })); })}>{on ? 'Saved' : 'Save'}</button>; }
 export const PageHead = ({ t, children, side }: { t: string; children?: ReactNode; side?: ReactNode }) => <header className="ph"><div><h1>{t}</h1>{children && <div className="lede">{children}</div>}</div>{side}</header>;

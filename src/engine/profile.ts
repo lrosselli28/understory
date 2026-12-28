@@ -28,7 +28,7 @@ export interface Commitment { name: string; hours: number }
 export interface Profile {
   name: string; grade: number; fields: string[]; unsure: boolean; with: string[]; motive: string[]; follow: Record<string, string>; careers: string[]; curious: string[];
   skills: Partial<Record<SkillId, number>>; comfort: Partial<Record<ActionId, number>>; barriers: string[]; concern: string;
-  schoolId?: string; schoolName: string; clubs: Club[]; clubsKnown: boolean;
+  schoolId?: string; schoolName: string; /** where they live or study, when the school isn't in our list */ area?: string; clubs: Club[]; clubsKnown: boolean;
   hours: number; budget: 0 | 1 | 2; travel: 'walk' | 'transit' | 'car'; commitments: Commitment[]; colleges: string[]; values: string[]; regions: string[]; goal: string; done: boolean;
 }
 export const emptyProfile = (): Profile => ({ name: '', grade: 10, fields: [], unsure: false, with: [], motive: [], follow: {}, careers: [], curious: [], skills: {}, comfort: {}, barriers: [], concern: '', schoolName: '', clubs: [], clubsKnown: false, hours: 4, budget: 0, travel: 'transit', commitments: [], colleges: [], values: [], regions: ['Long Island'], goal: '', done: false });
@@ -36,7 +36,10 @@ export const skillsOf = (p: Profile, test: (n: number) => boolean) => (Object.en
 export const strengths = (p: Profile) => skillsOf(p, v => v >= 4).reverse();
 export const weaknesses = (p: Profile) => skillsOf(p, v => v <= 2);
 export const nervous = (p: Profile, a: ActionId) => (p.comfort[a] ?? 3) <= 2;
-export const gradeName = (g: number) => ({ 8: '8th grade', 9: '9th grade', 10: '10th grade', 11: '11th grade', 12: '12th grade' } as Record<number, string>)[g] ?? 'After high school';
+/** Grades 6 and 7 get a simpler plan: no name or school asked for, an adult makes first contact, and college waits. */
+export const young = (p: { grade: number }) => p.grade <= 7;
+export const AREAS = ['Nassau', 'Suffolk', 'New York City'];
+export const gradeName = (g: number) => ({ 6: '6th grade', 7: '7th grade', 8: '8th grade', 9: '9th grade', 10: '10th grade', 11: '11th grade', 12: '12th grade' } as Record<number, string>)[g] ?? 'After high school';
 /** Pull club names out of text pasted from a school site. */
 export function parseClubs(text: string): string[] {
   const seen = new Set<string>();

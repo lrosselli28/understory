@@ -1,8 +1,9 @@
 import { NEW_CLUB, FIELD, type Field, type Project, type SkillId } from '../data/fields';
 import { CAREER } from '../data/careers';
 import { OPP } from '../data/opportunities';
+import { YOUNG } from '../data/young';
 import { matchOpps, matchOrgs, rankFields } from './match';
-import { ACTIONS, SKILLS, nervous, strengths, weaknesses, type ActionId, type Club, type Profile } from './profile';
+import { ACTIONS, SKILLS, nervous, strengths, weaknesses, young, type ActionId, type Club, type Profile } from './profile';
 
 export interface Why { from: 'Interest' | 'School' | 'Strength' | 'Growth' | 'Comfort' | 'Time' | 'Budget' | 'Place' | 'Grade' | 'Goal'; t: string }
 export interface Step { id: string; stage: 1 | 2 | 3 | 4 | 5; kind: string; t: string; d: string; first: string; why: Why[]; ladder?: string[]; hrs: number; skill?: SkillId; link?: { t: string; to: string }; opp?: string }
@@ -49,9 +50,10 @@ const STRETCH: Record<SkillId, { t: string; d: string; first: string }> = {
 };
 
 export function buildPathway(p: Profile, fieldId?: string, now?: string): Pathway {
+  if (young(p)) return buildYoung(p, fieldId, now);
   const ranked = rankFields(p), field = FIELD[fieldId ?? ranked[0].f.id], second = ranked.find(r => r.f.id !== field.id)!.f;
   const f = field.id, S = (k: string) => `${f}:${k}`, club = clubFor(field, p), project = pickProject(field, p), st = strengths(p), wk = weaknesses(p), stretch = wk[0];
-  const careers = p.careers.map(c => CAREER[c]).filter(c => c?.field === f), opps = matchOpps(p, f, now).filter(m => m.fits && !m.late), left: Pathway['left'] = [];
+  const careers = p.careers.map(c => CAREER[c]).filter(c => c?.field === f), opps = matchOpps(p, f, now).filter(m => m.fits && !m.late && !m.o.closed), left: Pathway['left'] = [];
   const cap = p.hours <= 2 ? 2 : p.hours <= 5 ? 3 : 4, short = field.short.toLowerCase(), strong = st.find(k => project.skills.includes(k)), sch = p.schoolName || 'your school';
   const note = p.follow[f] ? field.follow.options.find(o => o.label === p.follow[f])?.note : undefined;
 
@@ -111,10 +113,55 @@ export function buildPathway(p: Profile, fieldId?: string, now?: string): Pathwa
   return { field, second, club, project, thesis, stretch, left, phases: [
     { name: 'Look around', when: 'Next 3 weeks', steps: trim(p1) }, { name: 'Step in', when: 'This term', steps: trim(p2) }, { name: 'Make something', when: senior ? 'By spring' : '3 to 9 months', steps: trim(p3) }, { name: 'Keep it going', when: senior ? 'Before graduation' : 'Next school year', steps: trim(p4) } ] };
 }
+/** The plan for grades 6 and 7. Small projects, people the student already knows, and an adult for anything outside school. */
+function buildYoung(p: Profile, fieldId?: string, now?: string): Pathway {
+  const ranked = rankFields(p), field = FIELD[fieldId ?? ranked[0].f.id], second = ranked.find(r => r.f.id !== field.id)!.f, f = field.id, S = (k: string) => `${f}:${k}`, short = field.short.toLowerCase();
+  const club = clubFor(field, p), project = YOUNG[f], st = strengths(p), stretch = weaknesses(p)[0], strong = st.find(k => project.skills.includes(k)), cap = p.hours <= 2 ? 2 : p.hours <= 5 ? 3 : 4;
+  const all = matchOpps(p, f, now), opps = all.filter(m => m.fits && !m.late && !m.o.closed && m.o.cost !== 'High cost' && m.o.reach < 3), left: Pathway['left'] = [];
+  const near = opps.find(m => m.o.kind !== 'Competition'), comp = opps.find(m => m.o.kind === 'Competition' && m.o.f.includes(f));
+  const p1: Step[] = [];
+  p1.push({ id: S('idea'), stage: 1, kind: 'Project', t: project.t, d: project.d, first: project.first, why: [{ from: 'Interest', t: `It’s a quick way to find out if you like ${short}` }, ...(strong ? [{ from: 'Strength' as const, t: `It uses your ${SKILLS[strong].n.toLowerCase()}` }] : []), { from: 'Budget', t: 'It costs little or nothing' }], hrs: 2 });
+  if (p.unsure || !p.fields.length) p1.push({ id: S('sample'), stage: 1, kind: 'Explore', t: `Compare it with ${second.short.toLowerCase()}`, d: `Give this one a try too: ${YOUNG[second.id].t.toLowerCase()}. Which one did you keep thinking about?`, first: YOUNG[second.id].first, why: [{ from: 'Interest', t: 'You’re not sure yet, and trying two things is a good way to find out' }], hrs: 2, link: { t: 'Explore careers', to: 'careers' } });
+  if (club && club.role === 'none') p1.push({ id: S('visit'), stage: 1, kind: 'School', t: `Go to one ${club.name} meeting`, d: 'Just watch. You don’t have to join.', first: 'Find out the day and the room.', why: [{ from: 'School', t: 'Your school already has it' }], hrs: 1 });
+  if (!p.clubsKnown) p1.push({ id: S('audit'), stage: 1, kind: 'School', t: 'Find out what clubs your school has', d: 'Ask your homeroom teacher or look on the school website. Add them here and your plan will change to fit.', first: 'Ask one teacher where the club list is.', why: [{ from: 'School', t: 'We don’t know your school’s clubs yet' }], hrs: 1, link: { t: 'Add your clubs', to: 'school' } });
+  const p2: Step[] = [];
+  if (club) p2.push(club.role === 'none' ? { id: S('join'), stage: 2, kind: 'School', t: `Join ${club.name}`, d: 'Go three times before you decide whether it’s for you.', first: 'Ask a friend to come to the first one.', why: [{ from: 'School', t: `It’s the easiest way to meet people who like ${short}` }], hrs: 6 } : { id: S('advisor'), stage: 2, kind: 'Leadership', t: `Offer to do one job in ${club.name}`, d: 'Pick something small that helps, such as setting up, taking photos or welcoming new people.', first: 'Ask the teacher who runs it, “What could I help with?”', why: [{ from: 'School', t: 'You’re already part of it' }], ladder: ladder('talkTeacher', p, club.name), hrs: 3 });
+  p2.push({ id: S('ask'), stage: 2, kind: 'People', t: `Ask someone you know about ${short}`, d: 'A teacher, a librarian or a relative is perfect. Ask what they’d read, watch or try first.', first: 'Write down one question you really want answered.', why: [{ from: 'Growth', t: 'Asking good questions gets easier with practice' }, ...(nervous(p, 'talkTeacher') ? [{ from: 'Comfort' as const, t: 'It’s someone you already know, so it’s a gentle place to start' }] : [])], hrs: 1 });
+  if (near) p2.push(oppStep(near, 2, S, 'Local', true));
+  if (stretch) p2.push({ id: S('stretch-' + stretch), stage: 2, kind: 'Growth', ...STRETCH[stretch], ...YOUNG_STRETCH[stretch], why: [{ from: 'Growth', t: `You said ${SKILLS[stretch].n.toLowerCase()} is hard for you. This is a small way to practice` }], hrs: 2, skill: stretch });
+  const p3: Step[] = [];
+  p3.push({ id: S('make'), stage: 3, kind: 'Project', t: `Finish it: ${project.out.toLowerCase()}`, d: `It doesn’t have to be perfect. It should take about ${project.hrs} hours, a little at a time.`, first: 'Pick one afternoon a week and put it in your planner.', why: [{ from: 'Time', t: `It fits in ${p.hours} ${p.hours === 1 ? 'hour' : 'hours'} a week` }], hrs: project.hrs, skill: strong, link: { t: 'Plan the time', to: 'planner' } });
+  p3.push({ id: S('share'), stage: 3, kind: 'Share', t: 'Show it to someone', d: 'Show your family, your class or a club. Ask what they liked and what confused them.', first: 'Choose who sees it first.', why: [{ from: 'Growth', t: 'You’ll notice things you’d never spot by yourself' }], ladder: ladder('present', p, short), hrs: 1 });
+  if (comp) p3.push(oppStep(comp, 3, S, 'Competition', true));
+  const p4: Step[] = [
+    { id: S('see'), stage: 4, kind: 'Explore', t: `See ${short} in real life`, d: `An idea to do with an adult: ${project.see[0].toLowerCase() + project.see.slice(1)}.`, first: 'Ask a parent, guardian or teacher if they’d go with you.', why: [{ from: 'Place', t: 'Seeing the real thing beats reading about it' }], hrs: 3 },
+    { id: S('reflect'), stage: 4, kind: 'Reflect', t: 'Decide: keep going, change it or try something new', d: 'All three are good answers. Write down what you liked, what you didn’t and what you’d try next.', first: 'Finish this sentence: “I forgot about the time when I was…”', why: [{ from: 'Goal', t: p.goal ? `You wrote: “${p.goal.slice(0, 90)}${p.goal.length > 90 ? '…' : ''}”` : 'You have years to change your mind' }], hrs: 1 },
+  ];
+  if (club) left.push({ t: 'Starting your own club', d: `${club.name} is already there. Being a good member comes first.` });
+  left.push({ t: 'Emailing people you don’t know', d: 'Ask a parent, guardian or teacher to write to anyone outside your school, and to come along if you visit.' });
+  left.push({ t: 'College planning', d: 'It can wait. Right now, find out what you enjoy and do your best in class.' });
+  const later = all.find(m => m.o.f.includes(f) && p.grade < m.o.g[0] && m.o.g[0] <= 9 && m.o.cost !== 'High cost'); if (later) left.push({ t: later.o.t, d: `It opens in ${later.o.g[0]}th grade, so there’s nothing to do yet.` });
+  const trim = (a: Step[]) => a.slice(0, cap);
+  const thesis = [p.unsure ? `You’re still exploring, so this plan tries ${short} in small ways.` : `This plan starts from your interest in ${short}.`, strong ? `It uses your ${SKILLS[strong].n.toLowerCase()}.` : '', club ? `${club.name} is a good place to meet people who like it too.` : ''].filter(Boolean).join(' ');
+  return { field, second, club, project, thesis, stretch, left, phases: [{ name: 'Try it', when: 'Next 3 weeks', steps: trim(p1) }, { name: 'Find your people', when: 'This term', steps: trim(p2) }, { name: 'Finish something', when: 'By the end of the school year', steps: trim(p3) }, { name: 'Look back', when: 'This summer', steps: trim(p4) }] };
+}
+/** Replacements where the high school version mentions advisors, professors or data work. */
+const YOUNG_STRETCH: Partial<Record<SkillId, { t: string; d: string; first: string }>> = {
+  academics: { t: 'Pick one good homework spot', d: 'Same place, same time, phone in another room. It makes the rest of the evening yours.', first: 'Try it tomorrow for 20 minutes.' },
+  writing: { t: 'Write five lines a week', d: 'Say what you did, what surprised you and what’s next. Nobody grades it.', first: 'Write today’s five lines.' },
+  math: { t: 'Make one chart about your week', d: 'Count something you care about and draw it. That’s real math.', first: 'Choose what to count.' },
+  leadership: { t: 'Be the person who does one job', d: 'Pick one small job at home or in a group and do it every time without being asked.', first: 'Choose the job.' },
+  research: { t: 'Look one thing up properly', d: 'Find the same fact in two places. If they disagree, ask a librarian why.', first: 'Write down one thing you’ve always wondered.' },
+  organization: { t: 'Write tomorrow’s list tonight', d: 'Three things, on paper. Cross them off.', first: 'Write tonight’s list.' },
+  social: { t: 'Say hi to one new person a week', d: 'Ask about something you can see, such as a book, a sticker or a game.', first: 'Think of someone who might like company.' },
+  solo: { t: 'Work next to someone', d: 'Do your project while a friend or relative does theirs.', first: 'Ask someone to pick a time with you.' },
+  technical: { t: 'Learn one tool', d: 'It could be a sewing needle, a drill with an adult, or Scratch.', first: 'Ask someone to show you the first step.' },
+  communication: { t: 'Explain your project in two sentences', d: 'Try it on someone younger than you. If they get it, it works.', first: 'Write the two sentences.' },
+};
 const ord = (s: Step) => ({ make: 0, community: 1, improve: 2, launch: 2 } as Record<string, number>)[s.id.split(':')[1]] ?? 3;
-function oppStep(m: ReturnType<typeof matchOpps>[number], stage: Step['stage'], S: (k: string) => string, kind: string): Step {
+function oppStep(m: ReturnType<typeof matchOpps>[number], stage: Step['stage'], S: (k: string) => string, kind: string, kid = false): Step {
   const o = m.o;
-  return { id: S('opp-' + o.id), stage, kind, t: `${o.kind === 'Competition' ? 'Enter' : o.kind === 'Research' || o.reach === 3 ? 'Apply to' : 'Try'} ${o.t}`, d: `${o.d}${o.status === 'listed' ? ' Confirm this cycle’s dates with the organizer.' : ''}`, first: o.deadline ? `Put ${o.deadline.slice(5).replace('-', '/')} in your planner, with a reminder two weeks earlier.` : 'Open the official page and write down the next date and any age rule.', why: m.why.slice(0, 3).map(t => ({ from: /miles/.test(t) ? 'Place' : /Pays/.test(t) ? 'Budget' : /experience|selective/.test(t) ? 'Comfort' : /Closes/.test(t) ? 'Time' : 'Interest', t })), hrs: o.reach === 3 ? 12 : 6, opp: o.id, link: { t: 'See details', to: 'map' } };
+  return { id: S('opp-' + o.id), stage, kind, t: `${o.kind === 'Competition' ? 'Enter' : o.kind === 'Research' || o.reach === 3 ? 'Apply to' : 'Try'} ${o.t}`, d: `${o.d}${o.status === 'listed' ? ' Confirm this cycle’s dates with the organizer.' : ''}`, first: kid ? 'Open the official page with a parent, guardian or teacher, and check the age rule and dates together.' : o.deadline ? `Put ${o.deadline.slice(5).replace('-', '/')} in your planner, with a reminder two weeks earlier.` : 'Open the official page and write down the next date and any age rule.', why: m.why.slice(0, 3).map(t => ({ from: /miles/.test(t) ? 'Place' : /Pays/.test(t) ? 'Budget' : /middle school/.test(t) ? 'Grade' : /experience|selective/.test(t) ? 'Comfort' : /Closes/.test(t) ? 'Time' : 'Interest', t })), hrs: o.reach === 3 ? 12 : 6, opp: o.id, link: { t: 'See details', to: 'map' } };
 }
 export const allSteps = (w: Pathway) => w.phases.flatMap(x => x.steps);
 export const stepOpp = (s: Step) => (s.opp ? OPP[s.opp] : undefined);
