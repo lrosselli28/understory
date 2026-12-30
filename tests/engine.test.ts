@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FIELDS } from '../src/data/fields';
 import { ORGS } from '../src/data/orgs';
 import { SCHOOLS } from '../src/data/schools';
-import { localReply, contextFor } from '../src/engine/advisor';
+import { localReply } from '../src/engine/advisor';
 import { coldEmail, lint, schoolScript } from '../src/engine/email';
 import { points, stageOf, STAGES } from '../src/engine/growth';
 import { matchOpps, topFields } from '../src/engine/match';
@@ -66,7 +66,6 @@ describe('planner', () => {
 describe('advisor and growth', () => {
   const w = buildPathway(maya, undefined, NOW), ask = (q: string) => localReply(q, maya, w, []);
   it('answers by intent', () => { expect(ask('what is my next step').text).toContain(allSteps(w)[0].t); expect(ask('I’m scared the teacher will say no').acts![0]).toHaveProperty('set'); expect(ask('will this get me into Yale?').text).toMatch(/can’t predict/); expect(ask('I actually prefer law instead').text).toMatch(/law/); expect(ask('I want to die').text).toContain('988'); });
-  it('keeps the school name out of model context', () => { expect(contextFor(maya, w)).not.toContain('Riverhead High'); });
   it('grows through every stage', () => { const d = (n: number, s: number) => Array.from({ length: n }, (_, i) => ({ id: '' + i, t: '', stage: s, date: NOW, path: 'biology', kind: '' })); expect(stageOf(points([]))).toBe(0); expect(STAGES[stageOf(points(d(1, 2)))].n).toBe('Sprout'); expect(stageOf(points([...d(3, 2), ...d(3, 3), ...d(3, 4)]))).toBe(4); });
   it('reads a pasted club list', () => { expect(parseClubs('Clubs\n• Science Club (Advisor: Ms. Lee)\n- Mock Trial\nMock Trial\nContact: 631-555-0100\nKey Club, Robotics')).toEqual(['Science Club', 'Mock Trial', 'Key Club', 'Robotics']); });
 });

@@ -28,7 +28,7 @@ export function FamiliesPage() {
     <h2>For parents and guardians</h2><ul><li>In grades 6 and 7, Understory asks an adult to send any message to someone outside school. From 8th grade, it suggests that students contact organizations, local businesses and professors. Please talk about who they’re writing to and go along to first meetings.</li><li>Check the cost, dates and eligibility of any program on its official page.</li><li>More activities aren’t better. The planner is built around the hours a student really has.</li></ul>
     <h2>If things feel heavy</h2><p>Understory isn’t a crisis service. In the U.S. you can call or text <strong>988</strong> at any time, or 911 in an emergency. A counselor or another adult you trust can help too.</p></div>;
 }
-/** Describes the site with no backend. Rewrite it before turning on accounts, email or the AI advisor (see docs/backend.md). */
+/** Describes the site with no backend. Rewrite it before turning on accounts or email (see docs/backend.md). */
 export function PrivacyPage() {
   return <div className="band narrow about"><PageHead t="Privacy"><p>This page describes how Understory works today. We’ll update it before anything changes.</p></PageHead>
     <h2>What stays on the student’s device</h2><p>Answers, plans and saved items are kept in the student’s own browser. Guests’ answers disappear when they close the tab. Students who choose “Save on this device” can erase everything from the <a href="#about">About page</a>.</p>

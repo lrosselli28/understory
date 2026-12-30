@@ -2,9 +2,9 @@ import { NEARBY } from '../data/nearby';
 import { CAREERS, wageOf, EDU } from '../data/careers';
 import { FIELD, FIELDS } from '../data/fields';
 import { YOUNG } from '../data/young';
-import { countyOf, home, matchOpps, matchOrgs, matchProfs, niceDate, rankFields } from './match';
-import { allSteps, buildPathway, type Pathway } from './pathway';
-import { ACTIONS, BARRIERS, SKILLS, gradeName, strengths, weaknesses, young, type ActionId, type Profile } from './profile';
+import { home, matchOpps, matchOrgs, matchProfs, niceDate, rankFields } from './match';
+import { allSteps, type Pathway } from './pathway';
+import { ACTIONS, gradeName, young, type ActionId, type Profile } from './profile';
 
 export type Act = { t: string } & ({ go: string } | { say: string } | { set: Partial<Profile>; note: string } | { done: string });
 export interface Reply { text: string; acts?: Act[] }
@@ -50,20 +50,3 @@ export function localReply(q: string, p: Profile, w: Pathway, doneIds: string[])
   if (has(s, /^(hi|hey|hello|yo)\b/)) return { text: `Hi${p.name ? ' ' + p.name : ''}. Your next step is **${n?.t ?? 'yours to choose'}**. Do you want help starting it, or is something else on your mind?` };
   return { text: `I’m the on-device guide, so I work best with specific questions. I can explain your plan, shrink it, find opportunities, draft outreach, or help when something feels scary.\n\nHere’s one for you: what would make this month feel like progress?`, acts: [{ t: 'What’s my next step?', say: 'What’s my next step?' }, { t: 'I’m nervous about asking a teacher', say: 'I’m nervous about asking a teacher' }, { t: 'Find deadlines that fit me', say: 'Which deadlines fit me?' }] };
 }
-
-/** Compact context for a language model. Leaves out school name, advisor names and email on purpose. */
-export function contextFor(p: Profile, w: Pathway = buildPathway(p), doneIds: string[] = []): string {
-  const kid = young(p), o = matchOpps(p, w.field.id).filter(m => m.fits && !m.late && !m.o.closed).slice(0, 10), g = kid ? [] : matchOrgs(p, w.field.id).slice(0, 8);
-  return [
-    `Grade: ${gradeName(p.grade)}. Time: ${p.hours} h/week. Budget: ${['none', 'small', 'flexible'][p.budget]}. Area: ${countyOf(p) ?? 'Long Island'}.${kid ? ' MIDDLE SCHOOL STUDENT, may be under 13: keep it simple, never ask for personal details, never suggest contacting strangers without a parent, guardian or teacher, and leave college out of it.' : ''}`,
-    `Interests: ${p.fields.map(f => FIELD[f].name).join(', ') || 'undecided'}${p.unsure ? ' (unsure)' : ''}. Careers: ${p.careers.map(c => CAREERS.find(x => x.id === c)?.name).join(', ') || 'none chosen'}. Detail: ${Object.values(p.follow).join('; ')}`,
-    `Strengths: ${strengths(p).map(k => SKILLS[k].n).join(', ') || 'not given'}. Wants to grow: ${weaknesses(p).map(k => SKILLS[k].n).join(', ') || 'not given'}.`,
-    `Nervous about: ${(Object.entries(p.comfort) as [ActionId, number][]).filter(([, v]) => v <= 2).map(([k]) => ACTIONS[k]).join('; ') || 'nothing given'}. Barriers: ${p.barriers.map(b => BARRIERS[b]).join('; ') || 'none given'}. In their words: ${p.concern || '-'}`,
-    `Clubs: ${p.clubsKnown ? p.clubs.map(c => `${c.name} (${c.role})`).join(', ') : 'not known'}. Goal: ${p.goal || '-'}. Colleges of interest: ${p.colleges.join(', ') || '-'}. Values: ${p.values.join(', ') || '-'}`,
-    `PATHWAY (${w.field.name}): ` + w.phases.map(x => `${x.name}: ${x.steps.map(s => (doneIds.includes(s.id) ? '[done] ' : '') + s.t).join(' | ')}`).join(' // '),
-    'DIRECTORY OPPORTUNITIES: ' + o.map(m => `${m.o.t} (${m.o.org}; ${m.o.deadline ? 'closes ' + m.o.deadline : m.o.when}; ${m.o.status === 'dated' ? 'dates checked Dec 2026' : 'dates NOT confirmed'})`).join('; '),
-    'KINDS OF LOCAL BUSINESS TO SEARCH FOR (never name a specific one): ' + NEARBY[w.field.id].map(k => k.n).join('; '),
-    'DIRECTORY CONTACTS (not advertised openings): ' + g.map(m => `${m.o.name} (${m.o.subj})`).join('; '),
-  ].join('\n');
-}
-export { SYSTEM } from '../../supabase/functions/_shared/system';

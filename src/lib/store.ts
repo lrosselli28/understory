@@ -11,7 +11,7 @@ export interface Outreach { org: string; status: 'draft' | 'sent' | 'replied' | 
 export interface Alerts { on: boolean; email: string; freq: 'daily' | 'weekly' | 'monthly'; kinds: string[]; fields: string[]; regions: string[]; times: string[]; free: boolean; deadlines: boolean; searches: string[] }
 export interface College { name: string; stage: 'exploring' | 'applying' | 'applied' | 'decided'; checks: string[]; notes: string; deadline: string }
 export interface Account { name: string; email?: string; mode: 'device' | 'cloud' }
-export interface Msg { who: 'me' | 'guide'; text: string; via?: 'ai' | 'device'; acts?: import('../engine/advisor').Act[] }
+export interface Msg { who: 'me' | 'guide'; text: string; acts?: import('../engine/advisor').Act[] }
 export interface State {
   profile: Profile; done: Done[]; paths: string[]; active?: string; saved: string[]; outreach: Outreach[]; settings: PlanSettings; week?: Block[]; tasks: Task[]; hidden: string[]; ladder: Record<string, number>;
   alerts: Alerts; account?: Account; chat: Msg[]; step: number;

@@ -2,7 +2,7 @@
 
 A personal extracurricular and career pathway planner for students in grades 6 to 12 on Long Island and in New York City. A student answers questions one at a time. The site builds a pathway, a school strategy, an opportunity map, outreach drafts, a career explorer, a course plan, a college list, a résumé, a planner and a tree that grows as they finish real things.
 
-It runs as a static site with no accounts and no keys. Adding the optional backend turns on synced accounts, email digests and an AI advisor.
+It runs as a static site with no accounts and no keys. Adding the optional backend turns on synced accounts and email digests.
 
 ## Grades 6 and 7
 
@@ -31,7 +31,7 @@ Everything on screen: onboarding, pathways, school tools, map, outreach, careers
 
 ## What the backend adds
 
-Synced accounts by email link, digests by email, and an AI advisor. See [docs/backend.md](docs/backend.md).
+Synced accounts by email link and digests by email. See [docs/backend.md](docs/backend.md).
 
 ## Where things are
 
@@ -39,9 +39,9 @@ Synced accounts by email link, digests by email, and an AI advisor. See [docs/ba
 | --- | --- |
 | `src/data` | Fields, careers, wages, schools, opportunities, organizations, professors, map outlines |
 | `src/engine` | Matching, pathways, growth, planner, emails, on-device advisor. Plain functions, no interface code |
-| `src/lib` | State, routing, optional cloud, AI provider choice |
+| `src/lib` | State, routing, optional cloud |
 | `src/ui`, `src/pages` | Interface |
-| `supabase` | Database schema and three server functions |
+| `supabase` | Database schema and two server functions |
 | `tests` | Rules the engine must never break |
 
 [docs/data.md](docs/data.md) explains how to add and verify entries.
